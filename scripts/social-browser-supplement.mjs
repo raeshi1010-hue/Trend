@@ -1,3 +1,4 @@
+// Manual daily refresh trigger: 2026-12-10 Asia/Shanghai; no Dec 10 browser samples have been read yet.
 // Public browser observations from 2026-11-18; never refresh observation dates automatically.
 const samples=[
 {"platform":"LinkedIn","author":"ALTUNA Y URIA（ULMA转发）","url":"https://www.linkedin.com/feed/update/urn:li:activity:7534568837791412224/","title":"Hemos incorporado el sistema SARE UP de ULMA Construction.","publishedAt":null,"publishedDisplay":"12月9日读取显示1周前；精确首发时间待核验，可能超出7天窗口","observedOn":"2026-12-09","metricText":"45次回应、4条评论、7次转发","projectRegion":null,"basis":"正文没有明确具体项目地点；不根据企业所在地或西班牙语推断受众市场","summary":"施工企业自述已采用垂直爬升网屏，为作业平台提供连续周边防护。工程使用端采用案例，不是新增采购需求；安全效果未独立检验。创作建议：以现场防护覆盖和爬升工序为切入点制作技术解读。日期待核验，不计严格有效数。","tags":"#AltunayUria #ULMA #Seguridad #Innovación #Construcción #Colaboración #ConstruyendoFuturo","audio":"图文案例，不适用BGM"},
