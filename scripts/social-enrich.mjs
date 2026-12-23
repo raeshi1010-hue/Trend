@@ -1,3 +1,4 @@
+import {collect} from './social-discovery.mjs';
 import fs from 'node:fs/promises';
 import {execFile} from 'node:child_process';
 import {promisify} from 'node:util';
@@ -29,9 +30,11 @@ await Promise.all(['ArchDaily','The Construction Index','DIYnot'].map(async name
   src.status+=' · RSS 解析 '+feed.items.length+' 条（合并去重）';
  }catch{src.status+=' · RSS 扩展未返回可用数据'}
 }));
+const discovered=await collect(sources);
 const t=sources.get('TikTok');
+const initial=t.items.length;
 const links=JSON.parse(await fs.readFile('config/social-videos.json','utf8'));
-const videos=[...new Set([...t.items.map(x=>x.url),...links])].filter(u=>/^https:\/\/www\.tiktok\.com\/@[\w.-]+\/video\/\d+\/?$/.test(u)).slice(0,4);
+const videos=[...new Set([...t.items.map(x=>x.url),...discovered.TikTok,...links])].filter(u=>/^https:\/\/www\.tiktok\.com\/@[\w.-]+\/video\/\d+\/?$/.test(u)).slice(0,4);
 for(const url of videos){
  let embed={},v={};
  try{
@@ -50,4 +53,6 @@ for(const url of videos){
  for(const k of ['view_count','like_count','comment_count','repost_count'])if(Number.isFinite(v[k]))item.metrics[k]=v[k];
  if(!known&&item.title)t.items.push(item);
 }
+t.publicChecks.added=t.items.length-initial;
+t.status=t.status.replace(/新增原帖 0/,'新增原帖 '+t.publicChecks.added+'（含历史探针）');
 await fs.writeFile(dir+'enriched.json',JSON.stringify({attempts:[...sources.values()].map(s=>({...s,observedAt:s.observedAt||extra.observedAt})),runtime:pilot.runtime}));

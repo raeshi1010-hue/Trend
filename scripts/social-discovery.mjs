@@ -1,0 +1,92 @@
+import Parser from 'rss-parser';
+import {publicText} from './social-public-http.mjs';
+
+const rules={
+ TikTok:['tiktok.com',/^\/@[\w.-]+\/video\/\d{15,22}\/?$/],
+ Instagram:['instagram.com',/^\/(?:[\w.]+\/)?(?:p|reel)\/[\w-]{6,20}\/?$/],
+ Facebook:['facebook.com',/^\/(?:reel\/\d{8,22}|[\w.]+\/(?:posts|videos)\/[\w-]{8,120})\/?$/],
+ Reddit:['reddit.com',/^\/r\/[\w]+\/comments\/[a-z0-9]+(?:\/[\w-]+)?\/?$/i]
+};
+export function normalize(value,name){
+ try{
+  const u=new URL(value),[host,re]=rules[name];
+  if(u.protocol!=='https:'||u.username||u.password||u.port||![host,'www.'+host].includes(u.hostname)||!re.test(u.pathname))return null;
+  return 'https://www.'+host+u.pathname.replace(/\/$/,'')+(name==='Instagram'||name==='Reddit'?'/':'');
+ }catch{return null}
+}
+export function discover(html,name){
+ const clean=html.replace(/\\u002[fF]|\\\//g,'/');
+ const matches=clean.match(/https:\/\/(?:www\.)?(?:tiktok|instagram|facebook)\.com\/[\w./@-]+|(?:href=["'])\/(?:reel|p|@[\w.-]+\/video|[\w.]+\/(?:posts|videos))\/[\w-]+/gi)||[];
+ return [...new Set(matches.map(m=>normalize(m.replace(/^href=["']/i,'https://www.'+rules[name][0]),name)).filter(Boolean))];
+}
+export async function redditFeed(xml){
+ if(/<!DOCTYPE|<!ENTITY/i.test(xml))return [];
+ const feed=await new Parser({customFields:{item:[['published','firstDate']]}}).parseString(xml);
+ return feed.items.flatMap(p=>{
+  const url=normalize(p.link,'Reddit'),time=Date.parse(p.firstDate);
+  if(!url||!p.title||!Number.isFinite(time)||/^\[(removed|deleted)\]$/i.test(p.title))return [];
+  return [{url,title:p.title,author:p.author||null,publishedAt:new Date(time).toISOString(),sourceKind:'Reddit Atom · published',metrics:{}}];
+ });
+}
+export function metadata(html,url,name){
+ const fields={};
+ for(const [tag] of html.matchAll(/<meta\s[^>]{1,5000}>/gi)){
+  const key=tag.match(/(?:property|name)=["']([^"']+)["']/i)?.[1];
+  if(key)fields[key]=tag.match(/content=(["'])(.*?)\1/i)?.[2];
+ }
+ if(normalize(fields['og:url'],name)!==url)return null;
+ const title=fields['og:description']||fields['og:title'];
+ const time=Date.parse(fields['article:published_time']||fields['video:release_date']);
+ if(!title||!Number.isFinite(time)||/log in to|sign in to/i.test(title))return null;
+ return {url,title:title.slice(0,450),author:fields.author||null,publishedAt:new Date(time).toISOString(),metrics:{},sourceKind:'公开原帖 · Open Graph'};
+}
+const pages={
+ Instagram:['https://www.instagram.com/scaff_mag/','https://www.instagram.com/pericorporate/'],
+ Facebook:['https://www.facebook.com/Scaffmag/','https://www.facebook.com/PERI'],
+ TikTok:['https://www.tiktok.com/@whitesscaffolding','https://www.tiktok.com/tag/scaffolding'],
+ Reddit:['Construction','Concrete','Roofing','Homebuilding','buildingscience','Carpentry'].map(s=>'https://www.reddit.com/r/'+s+'/new/.rss')
+};
+export async function collect(sources,read=publicText){
+ const diagnostics={},links={};
+ const get=async(url,log)=>{
+  const r=await read(url,{timeoutMs:7000});
+  log.push({url,result:r.ok?'可读取':r.kind,http:r.attempts?.at(-1)?.httpStatus||null});
+  return r;
+ };
+ const industry=[];
+ const external=(await Promise.all(['https://scaffmag.com/','https://www.peri.com/en'].map(async u=>(await get(u,industry)).body||''))).join('\n');
+ const cross=(sources.get('YouTube')?.items||[]).flatMap(i=>i.socialLinks||[]).join('\n');
+ await Promise.all(Object.keys(pages).map(async name=>{
+  const s=sources.get(name),log=[],seen=new Set(s.items.map(i=>normalize(i.url,name)));
+  const add=i=>{if(i&&!seen.has(i.url)){seen.add(i.url);s.items.push(i)}};
+  const count=s.items.length;
+  let blocked=false;
+  const queue=new Set(discover((external+'\n'+cross).replace(/href=/gi,''),name));
+  try{
+   const start=Math.floor((Date.now()+28800000)/86400000)%pages[name].length;
+   for(let j=0;j<(name==='Reddit'?3:2);j++){
+    const url=pages[name][(start+j)%pages[name].length],r=await get(url,log);
+    if(!r.ok){
+     if(['rate_limited','access_restricted','certificate_error'].includes(r.kind)){blocked=true;break}
+     continue;
+    }
+    if(name==='Reddit'){
+     for(const item of (await redditFeed(r.body)).slice(0,15))add(item);
+    }else for(const link of discover(r.body,name))queue.add(link);
+   }
+   if(!blocked&&['Instagram','Facebook'].includes(name)){
+    for(const url of [...queue].slice(0,3)){
+     const r=await get(url,log);
+     if(!r.ok)break;
+     add(metadata(r.body,url,name));
+    }
+   }
+  }catch{log.push({result:'公开数据格式未识别'})}
+  links[name]=blocked?[]:[...queue].slice(0,3);
+  const results=[...new Set(log.map(x=>x.http||x.result))];
+  diagnostics[name]={log,industry,discovered:queue.size,added:s.items.length-count};
+  s.publicChecks=diagnostics[name];
+  s.status+=' · 公开'+(name==='Reddit'?' Atom':'页')+' '+results.join('/')+' · '+(name==='Reddit'?'':('发现链接 '+queue.size+' · '))+'新增原帖 '+(s.items.length-count);
+ }));
+ return links;
+}
