@@ -67,7 +67,7 @@ export async function reddit(env=process.env,request=fetch){
  if(env.REDDIT_API_APPROVED!=='true')return {status:'待确认Reddit已批准本用途的API访问',items:[]};
  if(!env.REDDIT_ACCESS_TOKEN||!env.REDDIT_USER_AGENT)return {status:'缺少REDDIT_ACCESS_TOKEN或REDDIT_USER_AGENT',items:[]};
  try{
-  const data=await jsonRequest('https://oauth.reddit.com/r/Construction/new?limit=10&raw_json=1',{headers:{Authorization:'Bearer '+env.REDDIT_ACCESS_TOKEN,'User-Agent':env.REDDIT_USER_AGENT}},request);
+  const data=await jsonRequest('https://oauth.reddit.com/r/Construction+Concrete+Carpentry+Roofing+Homebuilding+buildingscience+DIY+civilengineering+architecture/new?limit=20&raw_json=1',{headers:{Authorization:'Bearer '+env.REDDIT_ACCESS_TOKEN,'User-Agent':env.REDDIT_USER_AGENT}},request);
   const observedAt=new Date().toISOString();
   return {status:'官方OAuth读取成功（社区样本）',items:(data.data?.children||[]).map(({data:d})=>({title:d.title,url:'https://www.reddit.com'+d.permalink,author:d.author==='[deleted]'?null:d.author,publishedAt:iso(d.created_utc*1000),metrics:{score:d.score,comments:d.num_comments,upvoteRatio:d.upvote_ratio},metricsObservedAt:observedAt,market:'市场未确认',tags:[],bgm:null,sourceKind:'community_sample'}))};
  }catch(e){return {status:'Reddit接口失败（401需更新令牌；403需确认权限）',error:/^HTTP_\d+$/.test(e.message)?e.message:e.name,items:[]};}

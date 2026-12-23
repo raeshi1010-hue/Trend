@@ -15,12 +15,17 @@ export async function accountSource(name,env=process.env,request=fetch){
   if(['Instagram','Facebook'].includes(name)){
    if(!/^v\d+\.\d+$/.test(env.META_API_VERSION))throw Error('INVALID_CONFIG');
    const id=env[name==='Instagram'?'INSTAGRAM_USER_ID':'FACEBOOK_PAGE_ID'];if(!/^\d+$/.test(id))throw Error('INVALID_CONFIG');
-   const ig=name==='Instagram',fields=ig?'id,caption,permalink,timestamp,username,like_count,comments_count':'id,message,permalink_url,created_time,from';
+   const ig=name==='Instagram',fields=ig?'id,caption,permalink,timestamp,username,like_count,comments_count':'id,message,permalink_url,created_time,from,shares,comments.limit(0).summary(true),reactions.limit(0).summary(true)';
    const url=`https://${ig?'graph.instagram.com':'graph.facebook.com'}/${env.META_API_VERSION}/${id}/${ig?'media':'posts'}?`+new URLSearchParams({fields,limit:'10'});
-   const data=await jsonRequest(url,auth(env[ig?'INSTAGRAM_ACCESS_TOKEN':'FACEBOOK_PAGE_ACCESS_TOKEN']),request);
+   let data;
+   try{data=await jsonRequest(url,auth(env[ig?'INSTAGRAM_ACCESS_TOKEN':'FACEBOOK_PAGE_ACCESS_TOKEN']),request);}
+   catch(e){if(ig||e.message!=='HTTP_400')throw e;
+    const basic=new URL(url);basic.searchParams.set('fields','id,message,permalink_url,created_time,from');
+    data=await jsonRequest(basic,auth(env.FACEBOOK_PAGE_ACCESS_TOKEN),request);
+   }
    if(data.error||!Array.isArray(data.data))throw Error('API_RESPONSE');
    hasMore=!!data.paging?.next;
-   items=data.data.slice(0,10).map(p=>base(ig?p.caption:p.message,safeLink(ig?p.permalink:p.permalink_url,ig?'instagram.com':'facebook.com'),ig?p.username:p.from?.name,ig?p.timestamp:p.created_time,ig?metrics(p,['like_count','comments_count']):{}));
+   items=data.data.slice(0,10).map(p=>base(ig?p.caption:p.message,safeLink(ig?p.permalink:p.permalink_url,ig?'instagram.com':'facebook.com'),ig?p.username:p.from?.name,ig?p.timestamp:p.created_time,ig?metrics(p,['like_count','comments_count']):metrics({shares:p.shares?.count,comments:p.comments?.summary?.total_count,reactions:p.reactions?.summary?.total_count},['shares','comments','reactions'])));
   }else if(name==='TikTok'){
    const fields='id,title,video_description,share_url,create_time,view_count,like_count,comment_count,share_count';
    const data=await jsonRequest('https://open.tiktokapis.com/v2/video/list/?'+new URLSearchParams({fields}),{method:'POST',headers:{Authorization:'Bearer '+env.TIKTOK_ACCESS_TOKEN,'Content-Type':'application/json'},body:JSON.stringify({max_count:10})},request);

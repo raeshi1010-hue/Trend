@@ -1,0 +1,50 @@
+import fs from 'node:fs/promises';
+import {execFile} from 'node:child_process';
+import {promisify} from 'node:util';
+import Parser from 'rss-parser';
+import {publicText} from './social-public-http.mjs';
+const run=promisify(execFile),dir='docs/social/';
+const read=async name=>JSON.parse(await fs.readFile(dir+name+'.json','utf8'));
+const pilot=await read('pilot'),extra=await read('public-acceptance');
+const sources=new Map([...extra.results,...pilot.attempts].map(x=>[x.name,x]));
+const parser=new Parser();
+await Promise.all(['ArchDaily','The Construction Index','DIYnot','Screwfix Community'].map(async name=>{
+ const src=sources.get(name);
+ if(!src||!src.url||/restricted|certificate|rate_limited/.test(src.status))return;
+ try{
+  const result=await publicText(src.url);
+  if(!result.ok||/<!DOCTYPE/i.test(result.body))return;
+  const feed=await parser.parseString(result.body);
+  const seen=new Set(src.items.map(x=>x.url));
+  for(const p of feed.items.slice(0,50)){
+   if(!p.link||!p.title||!p.isoDate)continue;
+   let u;try{u=new URL(p.link)}catch{continue}
+   if(u.protocol!=='https:'||u.hostname.replace(/^www\./,'')!==new URL(src.url).hostname.replace(/^www\./,'')||seen.has(u.href))continue;
+   seen.add(u.href);
+   src.items.push({url:u.href,title:p.title,author:p.creator||p.author||null,publishedAt:p.isoDate,sourceKind:'RSS / Atom',metrics:{}});
+  }
+  src.status+=' · RSS 解析 '+feed.items.length+' 条（合并去重）';
+ }catch{src.status+=' · RSS 扩展未返回可用数据'}
+}));
+const t=sources.get('TikTok');
+const links=JSON.parse(await fs.readFile('config/social-videos.json','utf8'));
+const videos=[...new Set([...t.items.map(x=>x.url),...links])].filter(u=>/^https:\/\/www\.tiktok\.com\/@[\w.-]+\/video\/\d+\/?$/.test(u)).slice(0,4);
+for(const url of videos){
+ let embed={},v={};
+ try{
+  const res=await fetch('https://www.tiktok.com/oembed?url='+encodeURIComponent(url),{redirect:'error',signal:AbortSignal.timeout(10000)});
+  if(res.ok)embed=await res.json();
+ }catch{}
+ try{
+  const {stdout}=await run(process.env.VIDEO_PYTHON||'python',['-m','yt_dlp','--ignore-config','--simulate','--no-playlist','--retries','0','--socket-timeout','8','-J','--',url],{timeout:22000,maxBuffer:6000000});
+  v=JSON.parse(stdout);
+ }catch{}
+ const known=t.items.find(x=>x.url===url);
+ t.status+=' · oEmbed '+(embed.author_name?'成功':'无署名')+' / yt-dlp '+(v.id?'成功':'无结果');
+ const item=known||{url,title:embed.title||v.description||v.title,sourceKind:'公开单帖',metrics:{},publishedAt:v.timestamp?new Date(v.timestamp*1000).toISOString():null};
+ item.author ||= embed.author_name||v.uploader;
+ item.bgm=v.track?[v.track,v.artist].filter(Boolean).join(' · '):null;
+ for(const k of ['view_count','like_count','comment_count','repost_count'])if(Number.isFinite(v[k]))item.metrics[k]=v[k];
+ if(!known&&item.title)t.items.push(item);
+}
+await fs.writeFile(dir+'enriched.json',JSON.stringify({attempts:[...sources.values()].map(s=>({...s,observedAt:s.observedAt||extra.observedAt})),runtime:pilot.runtime}));

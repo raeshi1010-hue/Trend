@@ -29,35 +29,115 @@ export function buildDelivery(pilot,extra,{now=Date.now(),kind='daily'}={}){
   const observed=Date.parse(source.observedAt),fresh=Number.isFinite(observed)&&observed>=now-DAY&&observed<=now+300000;
   for(const item of source.items||[]){
    const url=safeUrl(item.url),published=Date.parse(item.publishedAt);
-   const reason=!fresh?'采集结果过期或时间无效':!url||!item.title?.trim()?'缺少标题或有效原帖链接':!Number.isFinite(published)?'首发时间未取得':published>now?'首发时间在未来':published<window.start?'不在本期首发窗口':seen.has(url)?'重复原帖':kept>=(source.name==='YouTube'?60:20)?'超过来源展示上限':null;
+   const reason=!fresh?'采集结果过期或时间无效':!url||!item.title?.trim()?'缺少标题或有效原帖链接':!Number.isFinite(published)?'首发时间未取得':published>now?'首发时间在未来':published<window.start?'不在本期首发窗口':seen.has(url)?'重复原帖':null;
    if(reason){excluded.push({platform:source.name,url,reason});continue;}
    seen.add(url);kept++;
    const metrics=Object.fromEntries(Object.entries(item.metrics||{}).filter(([,v])=>typeof v==='number'&&Number.isFinite(v)&&v>=0));
    // Region assignment requires explicit verified evidence; language and channel location are insufficient.
    const market=markets.includes(item.market)&&item.marketVerification==='verified'&&item.marketBasis?item.market:'市场未确认';
-   records.push({platform:source.name,title:item.title,url,author:item.author||null,publishedAt:new Date(published).toISOString(),observedAt:source.observedAt,market,marketBasis:market==='市场未确认'?null:item.marketBasis,metrics,tags:item.tags??null,bgm:item.bgm??null,sourceKind:item.sourceKind||'disclosed_sample',discoveryRegion:item.discoveryRegion||null,discoveryQuery:item.discoveryQuery||null,block:'行业线索',withinHotWindow:published>=window.hotStart,note:'本次样本不代表地区热榜；累计互动不代表增长',suggestion:'创作建议：围绕原帖主题制作材料选择或施工问题讲解；发布前核对技术参数，不推断采购意向。'});
+   records.push({platform:source.name,title:item.title,url,author:item.author||null,publishedAt:new Date(published).toISOString(),observedAt:source.observedAt,market,marketBasis:market==='市场未确认'?null:item.marketBasis,metrics,hashtags:item.hashtags||[],locationNote:item.locationNote||null,tags:item.tags??null,bgm:item.bgm??null,sourceKind:item.sourceKind||'disclosed_sample',discoveryRegion:item.discoveryRegion||null,discoveryQuery:item.discoveryQuery||null,block:'行业线索',withinHotWindow:published>=window.hotStart,note:'本次样本不代表地区热榜；累计互动不代表增长',suggestion:'创作建议：围绕原帖主题制作材料选择或施工问题讲解；发布前核对技术参数，不推断采购意向。'});
   }
   coverage.push({platform:source.name,status:source.status,observedAt:source.observedAt,stale:!fresh,raw:(source.items||[]).length,accepted:kept,queries:source.queries||null,detailError:source.detailError||null});
  }
  const matrix=markets.flatMap(market=>platforms.map(platform=>({market,platform,industryCount:records.filter(r=>r.market===market&&r.platform===platform).length,hotCount:0,status:'地区趋势与热度证据尚未完成验证'})));
  return {schemaVersion:1,kind,generatedAt:new Date(now).toISOString(),day:window.day,window:{start:new Date(window.start).toISOString(),end:new Date(now).toISOString(),hotStart:new Date(window.hotStart).toISOString()},runId:pilot.runtime?.runId||null,commit:pilot.runtime?.commit||null,complete:false,records,coverage,matrix,excluded,note:'自动生成的候选交付，覆盖不足时也交付缺口；周报为本周窗口内的当次样本，非全周累计；未验证地区、热点、BGM及跨期增量。'};
 }
-export function renderDelivery(data){
- const label=data.kind==='weekly'?'周报':'日报';
- const cards=data.records.map(r=>`<article data-platform="${esc(r.platform)}" data-market="${esc(r.market)}"><small>${esc(r.platform)} · 受众市场：${esc(r.market)} · 行业线索</small><h2 lang="und"><a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${esc(r.title)}</a></h2><p>检索目标：${esc(r.discoveryRegion||'未分区')}；检索词：${esc(r.discoveryQuery||'来源固定入口')}。检索目标不证明市场归属。</p><p>标题提及地区：${esc(mentionedPlaces(r.title).map(p=>p.country+'／'+p.region+'（原文：'+p.evidence+'）').join('；')||'未明确提及')}；仅为标题线索，不证明项目所在地、买家或受众归属。</p><p>作者：${esc(r.author||'未取得')}<br>首发：${esc(beijingTime(r.publishedAt))}<br>采集：${esc(beijingTime(r.observedAt))}</p><p>互动：${esc(Object.entries(r.metrics).map(([k,v])=>k+' '+v).join(' · ')||'未取得，不能视为0')}</p><p>原帖标签：${esc(r.tags===null?'未读取':r.tags.length?r.tags.join(' / '):'未返回标签')}<br>BGM：${esc(r.bgm||'未核验')}</p><p>${esc(r.suggestion)}</p><small>${esc(r.note)}</small></article>`).join('');
- const supplemental=data.browserSupplement||browserSupplement(data);
- const coverage=data.coverage.map(s=>{
-  const samples=supplemental.samples.filter(r=>r.platform===s.platform);
-  const passed=samples.filter(r=>r.withinWindow).length;
-  return `<tr><td>${esc(s.platform)}</td><td>${s.raw}</td><td>${s.accepted}</td><td>${samples.length}</td><td>${passed}</td><td>${samples.length-passed}</td><td>自动采集：${esc(s.status)}${s.stale?'；数据过期':''}${samples.length?'；浏览器：已读取 '+samples.length+' 条，日期窗口通过 '+passed+' 条，其余待核验或不在窗口':''}</td></tr>`;
- }).join('');
- return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${data.day} 建材社媒${label}</title><style>body{margin:0;background:#edf3ee;color:#153c30;font:16px/1.7 system-ui}main{max-width:1200px;margin:auto;padding:24px}header{padding:24px;background:#153c30;color:white;border-radius:16px}aside,article,details{background:white;border:1px solid #cadbce;border-radius:12px;padding:20px;margin:16px 0}section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}article{margin:0;overflow-wrap:anywhere}h2{font-size:20px}a{color:#176b50}select{font:inherit;padding:8px;margin:12px}table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid #cadbce;text-align:left;padding:8px}[hidden]{display:none!important}@media(max-width:700px){section{grid-template-columns:1fr}main{padding:12px}table{font-size:12px}}</style></head><body><main><header><h1>建材社媒${label} · ${data.day}</h1><p>欧洲 / 北美 / 中东 · 平台热点与行业线索</p><p>实际生成时间：${esc(beijingTime(data.generatedAt))} · 有效候选 ${data.records.length} 条</p></header><aside><strong>部分覆盖，尚未完成全平台自动采集</strong><p>${esc(data.note)}</p><p>行业窗口 ${esc(data.window.start)} 至 ${esc(data.window.end)}；热点窗口始于 ${esc(data.window.hotStart)}。</p><a href="${data.day}-${data.kind}.html" download>下载独立 HTML 网页</a> · <a href="data.json">本期数据</a> · <a href="manifest.json">校验清单</a></aside><h2>平台热点</h2><p>本期暂无具备地区和可比热度证据的榜单，不以行业候选填充。</p><details><summary>覆盖范围与来源状态（${data.coverage.length}个来源）</summary><table><tr><th>来源</th><th>自动原始候选</th><th>自动本期有效</th><th>浏览器补充</th><th>浏览器日期窗口通过</th><th>浏览器待核验／窗口外</th><th>状态</th></tr>${coverage}</table><p>自动与浏览器采样分别计数；日期窗口通过仅证明首发时间在本期窗口内，不代表市场、热度或技术事实全部核验通过。浏览器补充不计入页首自动有效候选数，同项目跨平台发布不增加独立项目数。七个平台（含X） × 三个市场分别记录于本期数据 matrix；没有已核实地区数据的组合均披露缺口。</p></details>${renderBrowserSupplement(data)}<h2>行业线索</h2><label>平台<select id="platform"><option value="">全部</option>${[...new Set([...platforms,...data.records.map(r=>r.platform),...(data.browserSupplement?.samples||[]).map(r=>r.platform)])].map(p=>`<option>${esc(p)}</option>`).join('')}</select></label><label>市场<select id="market"><option value="">全部</option>${[...markets,'市场未确认'].map(m=>`<option>${m}</option>`).join('')}</select></label><p id="empty-platform" hidden>本期所选平台／市场没有可展示的有效原帖。请查看上方覆盖表中的实际采集状态；平台列入监测不代表接口已接通。</p><section>${cards||'<p>本期没有符合首发窗口的候选，请查看来源状态。</p>'}</section><p>剔除 ${data.excluded.length} 条（过期、缺字段或重复等），详情见本期数据。没有跨期可比证据，不判断升温或降温。</p></main><script>for(const s of document.querySelectorAll('select'))s.addEventListener('change',()=>{const p=document.querySelector('#platform').value,m=document.querySelector('#market').value;for(const a of document.querySelectorAll('article'))a.hidden=!!((p&&a.dataset.platform!==p)||(m&&a.dataset.market!==m));document.querySelector('#empty-platform').hidden=Array.from(document.querySelectorAll('article')).some(a=>!a.hidden)});</script></body></html>`;
+
+const topics=[
+ [/scaffold|formwork|shoring|سقال/i,'脚手架与模板','工程施工','用现场全景和节点特写对照，列出搭设验收时需向工程师确认的问题'],
+ [/roof|waterproof|leak|عزل مائي/i,'屋面与防水','工程施工','从渗水位置倒推可能路径，展示材料交接处的检查清单'],
+ [/cement|quarry|aggregate|lumber|pigment|additive/i,'原料与供应','上游资源','对照规格书梳理粒径、批次和交付条件'],
+ [/supplier|wholesale|warehouse|logistic|distributor/i,'采购与物流','流通渠道','按到场成本拆解包装、运输和库存周转'],
+ [/regulat|council|policy|contract award|recycl|tender|board formed/i,'招标与监管','监管配套','提取招标节点、资质要求和材料供应商的准备清单'],
+ [/insulat|thermal|cladding|facade|glazing|عزل/i,'保温与围护','技术服务','画出围护结构剖面，标注保温连续性与热桥检查点'],
+ [/house|home|diy|kitchen|garage|renovat|bathroom/i,'住宅改造','终端业主','用业主问答比较改造预算、维护周期与返工风险'],
+ [/concrete|precast|rebar|slab|خرسان/i,'混凝土与预制','工程施工','拆解浇筑前后工序，配一张质量记录表'],
+ [/floor|tile|epoxy/i,'地坪与铺贴','工程施工','用近景说明基层状态如何影响饰面选型'],
+ [/architect|design|bim|laboratory/i,'设计与检测','技术服务','整理一张从设计要求到材料检测报告的对照表'],
+ [/build|construction|site|tower|project|بناء/i,'项目现场','工程施工','按工序展示材料进场、使用和验收的衔接']
+];
+function classify(r){
+ const [,topic,group,idea]=topics.find(([re])=>re.test(r.title))||[null,'待核验','待分类','先核对原文与建材的关系，再决定是否选题'];
+ return {...r,topic,group,suggestion:r.info?r.suggestion:idea};
+}
+export function consolidate(data,history){
+ const old=new Map(),rows=new Map();
+ for(const d of history){
+  for(const r of d.records){
+   if(!safeUrl(r.url)||!allowedSources.has(r.platform))continue;
+   if(d.day<data.day)old.set(r.url,r);
+   if((d.day===data.day||data.kind==='weekly')&&Date.parse(r.publishedAt)>=Date.parse(data.window.start)&&Date.parse(r.publishedAt)<=Date.parse(data.window.end))rows.set(r.url,r);
+  }
+ }
+ for(const r of data.records)rows.set(r.url,r);
+ data.records=[...rows.values()].map(r=>{
+  const prev=old.get(r.url),hours=(Date.parse(r.observedAt)-Date.parse(prev?.observedAt))/3600000;
+  const key=['viewCount','views','view_count','replies'].find(k=>Number.isFinite(r.metrics[k])&&Number.isFinite(prev?.metrics[k]));
+  const change=key&&hours>=20&&hours<=28?{key,hours:+hours.toFixed(1),delta:r.metrics[key]-prev.metrics[key]}:r.change||null;
+  return classify({...r,change,withinHotWindow:Date.parse(r.publishedAt)>=Date.parse(data.window.hotStart)});
+ }).sort((a,b)=>Date.parse(b.publishedAt)-Date.parse(a.publishedAt));
+ for(const c of data.coverage)c.total=data.records.filter(r=>r.platform===c.platform).length;
+ for(const m of data.matrix)m.industryCount=data.records.filter(r=>r.platform===m.platform&&r.market===m.market).length;
+ data.historyDays=history.map(d=>d.day);
+ data.note='按首发时间筛选并按原帖链接去重。日报保留当天已入选记录，周报合并已恢复的本周日报。检索地区仅作线索。互动为累计值，增量只比较相隔20至28小时的同一原帖。';
+ return data;
+}
+const labels={viewCount:'播放',views:'浏览',replies:'回复',likeCount:'赞',commentCount:'评论',view_count:'播放',like_count:'赞',comment_count:'评论',repost_count:'转发',score:'得分',likes:'赞',comments:'评论',shares:'分享',reactions:'回应'};
+const options=values=>[...new Set(values)].filter(Boolean).map(x=>'<option>'+esc(x)+'</option>').join('');
+function card(r){
+ const date=v=>new Date(Date.parse(v)+28800000).toISOString().slice(0,16).replace('T',' ');
+ const tags=[...(r.hashtags||[]),...(r.title.match(/#[\p{L}\p{N}_]+/gu)||[])];
+ const metrics=Object.entries(r.metrics||{}).map(([k,v])=>esc(labels[k]||k)+' '+esc(v.toLocaleString('zh-CN'))).join('　');
+ return `<article data-platform="${esc(r.platform)}" data-region="${esc(r.discoveryRegion||r.market)}" data-group="${esc(r.group)}" data-topic="${esc(r.topic)}" data-period="${r.info?'人工补充':r.withinHotWindow?'本期新帖':'窗口内其他'}" data-growth="${r.change?.delta>0?'增长':''}">
+ <small>${esc(r.platform)}　/　${esc(r.topic)}　·　${esc(r.group)}</small>
+ <h3><a href="${esc(safeUrl(r.url))}" target="_blank" rel="noreferrer">${esc(r.title)} ↗</a></h3>
+ <div>${esc(r.author||'作者未提供')} · ${r.info?esc(r.info):'首发 '+date(r.publishedAt)+' · 采集 '+date(r.observedAt)}</div>
+ <div>市场 ${esc(r.market)} · 检索 ${esc([r.discoveryRegion,r.discoveryQuery].filter(Boolean).join(' / ')||'未限定')} ${esc(r.locationNote||'')}</div>
+ <p>${esc(r.description||'')} ${metrics||(r.info?'':'互动未公开或未取得')} ${r.change?' · '+esc(labels[r.change.key])+'变化 '+esc(r.change.delta)+'（'+esc(r.change.hours)+'h）':''}</p>
+ <div>标签 ${esc([...new Set(tags)].join(' ')||'未取得')} · BGM ${esc(r.bgm||'未取得')}</div>
+ ${r.tags?.length?'<details><summary>来源关键词</summary>'+esc([r.tags].flat().join(' · '))+'</details>':''}
+ <footer>选题建议　${esc(r.suggestion)}</footer></article>`;
+}
+export function renderDelivery(d){
+ const weekly=d.kind==='weekly',auto=d.records.map(classify),extra=(d.manual||[]).map(classify),rows=auto.concat(extra);
+ const counts=new Map();
+ for(const r of auto)counts.set(r.topic,(counts.get(r.topic)||0)+1);
+ const ranked=[...counts].sort((a,b)=>b[1]-a[1]);
+ return `<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+ <title>${d.day} 建材趋势${weekly?'周':'日'}报</title><style>
+ *{box-sizing:border-box}body{margin:auto;background:#f3f4ef;color:#193537;font:15px/1.65 system-ui;max-width:1380px;padding:clamp(12px,3vw,44px)}header{background:#103e40;color:white;padding:28px;border-radius:16px}header small{color:#a5e6c7;letter-spacing:2px}h1,h3{line-height:1.35;margin:12px 0}b{color:#ffe09a;font-size:25px}a{color:inherit;text-decoration:none}a:hover,summary:hover{text-decoration:underline}summary,button{cursor:pointer}nav{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}select,input,button{max-width:100%;background:white;border:1px solid #bfcbc8;border-radius:7px;font:inherit;padding:7px;color:inherit}button{background:#155852;color:white}button:disabled{opacity:.45}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(470px,100%),1fr));gap:14px}article,main{padding:20px;background:white;border-radius:12px;overflow-wrap:anywhere;border:1px solid #dbe3de}article div,details{color:#506063;font-size:14px}small,footer{color:#106858;font-weight:600}footer{margin-top:14px;background:#edf7ef;padding:10px}main{margin:16px 0;overflow:auto}table{border-collapse:collapse;width:100%;min-width:670px;text-align:left}td,th{padding:7px;border-bottom:1px solid #dbe3de}aside{margin:15px 0} [hidden]{display:none!important}@media print{article[hidden]{display:block!important}nav{display:none}article{break-inside:avoid}}</style>
+ <header><small>MATERIALS　/　${d.day}　·　北京时间 ${new Date(Date.parse(d.generatedAt)+28800000).toISOString().slice(11,16)}</small>
+ <h1>建材细分类目趋势 · ${weekly?'周报':'日报'}</h1>
+ <b>${auto.length}</b> 自动候选　 <b>${auto.filter(r=>r.withinHotWindow).length}</b> ${weekly?'本周':'近 24 小时'}首发　 <b>${extra.length}</b> 人工补充　 <b>${d.coverage.filter(c=>c.accepted).length}</b> / ${d.coverage.length} 本轮有入选的平台</header>
+ <aside>样本主题分布（标题初筛，非平台热榜）　${ranked.map(([k,n])=>esc(k)+' '+n).join('　')}</aside>
+ <main><details open><summary>采集明细与缺口 · 部分覆盖</summary><p>${esc(d.note)} 统计均不含人工补充。时间均为北京时间，人工记录沿用原页面日期。历史日报 ${esc(d.historyDays?.join('、')||'未合并')}</p>
+ <table><tr><th>平台</th><th>原始</th><th>本轮入选</th><th>合并后</th><th>采集状态</th></tr>${d.coverage.map(c=>`<tr><td>${esc(c.platform)}</td><td>${c.raw}</td><td>${c.accepted}</td><td>${c.total??c.accepted}</td><td>${esc(c.status)} ${esc([...new Set(d.excluded.filter(x=>x.platform===c.platform).map(x=>x.reason))].join('、'))}</td></tr>`).join('')}</table></details></main>
+ <nav>${Object.entries({platform:['全部平台',...allowedSources],region:['检索地区 / 地点线索',...markets,'市场未确认'],group:['全部客群',...topics.map(x=>x[2]),'待分类'],topic:['全部主题',...rows.map(r=>r.topic)],period:['全部记录','本期新帖','人工补充','窗口内其他'],growth:['所有互动','增长']}).map(([id,items])=>`<select aria-label="${items[0]}" id="${id}">${options(items)}</select>`).join('')}<input type=search placeholder="搜索标题、作者、标签" id=q><button id=reset>重置</button></nav>
+ <p id=count></p><section>${rows.map(card).join('')}</section><nav><button id=more>再看 20 条</button></nav>
+ <script>
+ const selects=[...document.querySelectorAll('select')],cards=[...document.querySelectorAll('article')],el=id=>document.getElementById(id);
+ let limit=20;
+ function show(){let n=0;for(const c of cards){const ok=selects.every(s=>!s.selectedIndex||s.value===c.dataset[s.id])&&c.textContent.toLowerCase().includes(el('q').value.trim().toLowerCase());c.hidden=!ok||++n>limit}
+ el('count').textContent=n?'已显示 '+Math.min(n,limit)+' / '+n+' 条，按首发倒序，人工补充另列在末尾':'没有匹配记录，请查看采集明细或重置筛选';el('more').hidden=n<=limit}
+ for(const s of [...selects,el('q')])s.oninput=()=>{limit=20;show()};
+ el('reset').onclick=()=>{selects.forEach(s=>s.selectedIndex=0);el('q').value='';limit=20;show()};
+ el('more').onclick=()=>{limit+=20;show()};show()</script></html>`;
 }
 export async function generate(root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..')){
- const out=path.join(root,'docs/social'),pilot=JSON.parse(await fs.readFile(path.join(out,'pilot.json'),'utf8')),extra=JSON.parse(await fs.readFile(path.join(out,'public-acceptance.json'),'utf8'));
+ const out=path.join(root,'docs/social'),pilot=JSON.parse(await fs.readFile(path.join(out,'enriched.json'),'utf8')),extra=JSON.parse(await fs.readFile(path.join(out,'public-acceptance.json'),'utf8'));
  const now=Date.now(),files=[];
+ const history=[],manual=JSON.parse(await fs.readFile(path.join(root,'config/social-observations.json'),'utf8'));
+ for(let i=6;i>=0;i--){
+  const day=windowFor(now-i*DAY,'daily').day;
+  try{
+   const past=JSON.parse(await fs.readFile(path.join(out,'delivery',day,'daily/data.json'),'utf8'));
+   if(past.day===day&&past.kind==='daily')history.push(past);
+  }catch{}
+ }
  for(const kind of ['daily','weekly']){
   const data=buildDelivery(pilot,extra,{kind,now});
+  consolidate(data,history);
+  data.manual=manual.filter(x=>x.day===data.day&&safeUrl(x.url)&&new URL(x.url).hostname==='www.reddit.com');
   data.browserSupplement=browserSupplement(data);
   const relative=`delivery/${data.day}/${kind}`,dir=path.join(out,relative);
   await fs.mkdir(dir,{recursive:true});

@@ -6,9 +6,10 @@ on:
     paths:
       - '.github/workflows/social-source-pilot.yml'
       - 'scripts/social-*.mjs'
-  # UTC: daily 23:15 = next day 07:15 Asia/Shanghai; Friday 07:15 = 15:15.
+  # Beijing 06:30 primary, 08:15 recovery, Fri 15:15 weekly
   schedule:
-    - cron: '15 23 * * *'
+    - cron: '30 22 * * *'
+    - cron: '15 0 * * *'
     - cron: '15 7 * * 5'
   workflow_dispatch:
   pull_request:
@@ -23,7 +24,7 @@ permissions:
 
 concurrency:
   group: social-pilot-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   public-source-pilot:
@@ -36,6 +37,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Optional public video metadata
+        continue-on-error: true
+        run: python -m pip install --only-binary=:all: --no-deps yt-dlp==2026.12.12
       - name: Check collector syntax
         run: node --check scripts/social-pilot.mjs
       - name: Test metadata parsing and API contracts
@@ -46,6 +51,7 @@ jobs:
           node scripts/social-config.mjs
           node scripts/social-public-acceptance.mjs
         env:
+          SOCIAL_ROTATE: 'true'
           YOUTUBE_API_KEY: ${{ (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || github.event_name == 'push') && secrets.YOUTUBE_API_KEY || '' }}
           REDDIT_ACCESS_TOKEN: ${{ (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || github.event_name == 'push') && secrets.REDDIT_ACCESS_TOKEN || '' }}
           REDDIT_USER_AGENT: ${{ (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || github.event_name == 'push') && secrets.REDDIT_USER_AGENT || '' }}
@@ -63,12 +69,38 @@ jobs:
           LINKEDIN_API_VERSION: ${{ (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || github.event_name == 'push') && vars.LINKEDIN_API_VERSION || '' }}
       - name: Validate output and publish run summary
         run: node scripts/social-validate.mjs
+      - uses: actions/cache/restore@v4
+        if: github.ref == 'refs/heads/master'
+        with:
+          path: docs/social/delivery
+          key: reports-v2-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: reports-v2-
       - name: Generate dated daily and weekly deliveries
         run: |
+          node scripts/social-enrich.mjs
+          mkdir -p docs/social/delivery
+          cd docs/social/delivery
+          rm -f current-delivery.zip
+          for day in $(seq 0 6); do
+            datekey=$(TZ=Asia/Shanghai date -d "$day days ago" +%F)
+            if [ ! -s "$datekey/daily/data.json" ]; then
+              mkdir -p "$datekey/daily"
+              curl -fsSL --max-time 6 "https://raeshi1010-hue.github.io/Trend/$datekey/daily/data.json" -o "$datekey/daily/data.json" || true
+            fi
+          done
+          for old in 20??-??-??; do
+            if [[ "$old" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ && "$old" < "$(date -d '30 days ago' +%F)" ]]; then rm -rf -- "./$old"; fi
+          done
+          cd ../../..
           node scripts/social-delivery.mjs
           cd docs/social
           zip -q -r "delivery-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}.zip" delivery
           cp "delivery-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}.zip" delivery/current-delivery.zip
+      - uses: actions/cache/save@v4
+        if: github.ref == 'refs/heads/master'
+        with:
+          path: docs/social/delivery
+          key: reports-v2-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Upload dashboard and evidence records
         if: always()
         uses: actions/upload-artifact@v4
@@ -78,6 +110,7 @@ jobs:
             docs/social/public-acceptance.json
             docs/social/CURRENT-SETUP.md
             docs/social/index.html
+            docs/social/enriched.json
             docs/social/pilot.json
             docs/social/SOURCES.md
             docs/social/AUTHORIZATION.md
