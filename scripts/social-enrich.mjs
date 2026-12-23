@@ -1,6 +1,7 @@
 import fs from 'node:fs/promises';
 import {execFile} from 'node:child_process';
 import {promisify} from 'node:util';
+import {enrichForum} from './social-adapters.mjs';
 import Parser from 'rss-parser';
 import {publicText} from './social-public-http.mjs';
 const run=promisify(execFile),dir='docs/social/';
@@ -8,7 +9,7 @@ const read=async name=>JSON.parse(await fs.readFile(dir+name+'.json','utf8'));
 const pilot=await read('pilot'),extra=await read('public-acceptance');
 const sources=new Map([...extra.results,...pilot.attempts].map(x=>[x.name,x]));
 const parser=new Parser();
-await Promise.all(['ArchDaily','The Construction Index','DIYnot','Screwfix Community'].map(async name=>{
+await Promise.all(['ArchDaily','The Construction Index','DIYnot'].map(async name=>{
  const src=sources.get(name);
  if(!src||!src.url||/restricted|certificate|rate_limited/.test(src.status))return;
  try{
@@ -21,7 +22,9 @@ await Promise.all(['ArchDaily','The Construction Index','DIYnot','Screwfix Commu
    let u;try{u=new URL(p.link)}catch{continue}
    if(u.protocol!=='https:'||u.hostname.replace(/^www\./,'')!==new URL(src.url).hostname.replace(/^www\./,'')||seen.has(u.href))continue;
    seen.add(u.href);
-   src.items.push({url:u.href,title:p.title,author:p.creator||p.author||null,publishedAt:p.isoDate,sourceKind:'RSS / Atom',metrics:{}});
+   const item={url:u.href,title:p.title,author:p.creator||p.author||null,publishedAt:p.isoDate,sourceKind:'RSS / Atom',metrics:{}};
+   if(name==='DIYnot'&&u.hostname!=='www.diynot.com')continue;
+   src.items.push(name==='DIYnot'?await enrichForum(item):item);
   }
   src.status+=' · RSS 解析 '+feed.items.length+' 条（合并去重）';
  }catch{src.status+=' · RSS 扩展未返回可用数据'}

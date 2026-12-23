@@ -35,7 +35,7 @@ export function buildDelivery(pilot,extra,{now=Date.now(),kind='daily'}={}){
    const metrics=Object.fromEntries(Object.entries(item.metrics||{}).filter(([,v])=>typeof v==='number'&&Number.isFinite(v)&&v>=0));
    // Region assignment requires explicit verified evidence; language and channel location are insufficient.
    const market=markets.includes(item.market)&&item.marketVerification==='verified'&&item.marketBasis?item.market:'市场未确认';
-   records.push({platform:source.name,title:item.title,url,author:item.author||null,publishedAt:new Date(published).toISOString(),observedAt:source.observedAt,market,marketBasis:market==='市场未确认'?null:item.marketBasis,metrics,hashtags:item.hashtags||[],locationNote:item.locationNote||null,tags:item.tags??null,bgm:item.bgm??null,sourceKind:item.sourceKind||'disclosed_sample',discoveryRegion:item.discoveryRegion||null,discoveryQuery:item.discoveryQuery||null,block:'行业线索',withinHotWindow:published>=window.hotStart,note:'本次样本不代表地区热榜；累计互动不代表增长',suggestion:'创作建议：围绕原帖主题制作材料选择或施工问题讲解；发布前核对技术参数，不推断采购意向。'});
+   records.push({firstVerified:!!item.verification?.publishedAt,platform:source.name,title:item.title,url,author:item.author||null,publishedAt:new Date(published).toISOString(),observedAt:source.observedAt,market,marketBasis:market==='市场未确认'?null:item.marketBasis,metrics,hashtags:item.hashtags||[],locationNote:item.locationNote||null,tags:item.tags??null,bgm:item.bgm??null,sourceKind:item.sourceKind||'disclosed_sample',discoveryRegion:item.discoveryRegion||null,discoveryQuery:item.discoveryQuery||null,block:'行业线索',withinHotWindow:published>=window.hotStart,note:'本次样本不代表地区热榜；累计互动不代表增长',suggestion:'创作建议：围绕原帖主题制作材料选择或施工问题讲解；发布前核对技术参数，不推断采购意向。'});
   }
   coverage.push({platform:source.name,status:source.status,observedAt:source.observedAt,stale:!fresh,raw:(source.items||[]).length,accepted:kept,queries:source.queries||null,detailError:source.detailError||null});
  }
@@ -64,7 +64,7 @@ export function consolidate(data,history){
  const old=new Map(),rows=new Map();
  for(const d of history){
   for(const r of d.records){
-   if(!safeUrl(r.url)||!allowedSources.has(r.platform))continue;
+   if((r.platform==='DIYnot'&&r.sourceKind==='RSS / Atom'&&!r.firstVerified)||!safeUrl(r.url)||!allowedSources.has(r.platform))continue;
    if(d.day<data.day)old.set(r.url,r);
    if((d.day===data.day||data.kind==='weekly')&&Date.parse(r.publishedAt)>=Date.parse(data.window.start)&&Date.parse(r.publishedAt)<=Date.parse(data.window.end))rows.set(r.url,r);
   }
@@ -73,7 +73,7 @@ export function consolidate(data,history){
  data.records=[...rows.values()].map(r=>{
   const prev=old.get(r.url),hours=(Date.parse(r.observedAt)-Date.parse(prev?.observedAt))/3600000;
   const key=['viewCount','views','view_count','replies'].find(k=>Number.isFinite(r.metrics[k])&&Number.isFinite(prev?.metrics[k]));
-  const change=key&&hours>=20&&hours<=28?{key,hours:+hours.toFixed(1),delta:r.metrics[key]-prev.metrics[key]}:r.change||null;
+  const change=key&&hours>=20&&hours<=28?{key,hours:+hours.toFixed(1),delta:r.metrics[key]-prev.metrics[key]}:prev?null:r.change||null;
   return classify({...r,change,withinHotWindow:Date.parse(r.publishedAt)>=Date.parse(data.window.hotStart)});
  }).sort((a,b)=>Date.parse(b.publishedAt)-Date.parse(a.publishedAt));
  for(const c of data.coverage)c.total=data.records.filter(r=>r.platform===c.platform).length;
@@ -111,7 +111,7 @@ export function renderDelivery(d){
  <b>${auto.length}</b> 自动候选　 <b>${auto.filter(r=>r.withinHotWindow).length}</b> ${weekly?'本周':'近 24 小时'}首发　 <b>${extra.length}</b> 人工补充　 <b>${d.coverage.filter(c=>c.accepted).length}</b> / ${d.coverage.length} 本轮有入选的平台</header>
  <aside>样本主题分布（标题初筛，非平台热榜）　${ranked.map(([k,n])=>esc(k)+' '+n).join('　')}</aside>
  <main><details open><summary>采集明细与缺口 · 部分覆盖</summary><p>${esc(d.note)} 统计均不含人工补充。时间均为北京时间，人工记录沿用原页面日期。历史日报 ${esc(d.historyDays?.join('、')||'未合并')}</p>
- <table><tr><th>平台</th><th>原始</th><th>本轮入选</th><th>合并后</th><th>采集状态</th></tr>${d.coverage.map(c=>`<tr><td>${esc(c.platform)}</td><td>${c.raw}</td><td>${c.accepted}</td><td>${c.total??c.accepted}</td><td>${esc(c.status)} ${esc([...new Set(d.excluded.filter(x=>x.platform===c.platform).map(x=>x.reason))].join('、'))}</td></tr>`).join('')}</table></details></main>
+ <table><tr><th>平台</th><th>原始</th><th>本轮入选</th><th>合并后</th><th>采集状态</th></tr>${d.coverage.map(c=>`<tr><td>${esc(c.platform)}</td><td>${c.raw}</td><td>${c.accepted}</td><td>${c.total??c.accepted}</td><td>${esc(c.status)} ${esc([...new Set(d.excluded.filter(x=>x.platform===c.platform).map(x=>x.reason))].join('、'))}</td></tr>`).join('')}</table></details>${(d.probes||[]).map(i=>'<p>仅验证采集能力 · 未入选　<a href="'+esc(safeUrl(i.url))+'">TikTok 原帖 ↗</a>　'+esc(i.publishedAt||'日期未知')+'　音轨 '+esc(i.bgm||'未取得')+'　'+Object.entries(i.metrics||{}).map(([k,v])=>esc(labels[k]||k)+' '+esc(v)).join('　')+'（公开单帖，非 CSI）</p>').join('')}</main>
  <nav>${Object.entries({platform:['全部平台',...allowedSources],region:['检索地区 / 地点线索',...markets,'市场未确认'],group:['全部客群',...topics.map(x=>x[2]),'待分类'],topic:['全部主题',...rows.map(r=>r.topic)],period:['全部记录','本期新帖','人工补充','窗口内其他'],growth:['所有互动','增长']}).map(([id,items])=>`<select aria-label="${items[0]}" id="${id}">${options(items)}</select>`).join('')}<input type=search placeholder="搜索标题、作者、标签" id=q><button id=reset>重置</button></nav>
  <p id=count></p><section>${rows.map(card).join('')}</section><nav><button id=more>再看 20 条</button></nav>
  <script>
@@ -137,6 +137,7 @@ export async function generate(root=path.resolve(path.dirname(fileURLToPath(impo
  for(const kind of ['daily','weekly']){
   const data=buildDelivery(pilot,extra,{kind,now});
   consolidate(data,history);
+  data.probes=pilot.attempts.filter(s=>s.name==='TikTok').flatMap(s=>s.items.filter(i=>safeUrl(i.url)&&data.excluded.some(x=>x.url===i.url)).map(i=>({title:i.title,url:i.url,bgm:i.bgm,metrics:i.metrics,publishedAt:i.publishedAt})));
   data.manual=manual.filter(x=>x.day===data.day&&safeUrl(x.url)&&new URL(x.url).hostname==='www.reddit.com');
   data.browserSupplement=browserSupplement(data);
   const relative=`delivery/${data.day}/${kind}`,dir=path.join(out,relative);
