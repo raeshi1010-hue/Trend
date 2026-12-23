@@ -1,3 +1,4 @@
+import {audit,measure} from './social-ranking.mjs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -52,10 +53,20 @@ async function main(){
   }catch(e){if(e.code!=='ENOENT')throw e}
  }
  const out=merge(base,batches,now),dir=path.join(root,day);
+ const history=[];
+ for(let i=1;i<=8;i++){
+  const date=windowFor(now-i*DAY,'daily').day;
+  try{const prev=JSON.parse(await fs.readFile(path.join(root,date,date+'-daily-chrome.json'),'utf8'));history.push(...(prev.manual||[]))}catch(e){if(e.code!=='ENOENT')throw e}
+ }
+ for(const r of out.manual)if(!r.analysis)r.analysis=measure(r,history,now);
+ const html=out.chrome.accepted?renderDelivery(out):renderDelivery(base);
+ out.summary={...base.summary,total:out.records.length+out.manual.length};
+ const checks=audit(out,html);
  await fs.mkdir(dir,{recursive:true});
  const prefix=path.join(dir,day+'-'+mode+'-chrome');
  await fs.writeFile(prefix+'.json',JSON.stringify(out,null,2));
- await fs.writeFile(prefix+'.html',renderDelivery(out));
+ await fs.writeFile(prefix+'.html',html);
+ await fs.writeFile(prefix+'-acceptance.json',JSON.stringify({...checks,added:out.chrome.accepted,cloudRun:base.runId},null,2));
  console.log(JSON.stringify({prefix,cloud:base.records.length,cloudSupplement:base.manual?.length,chrome:out.chrome.accepted,rejected:out.chrome.rejected.length,checks:out.chrome.log.length,total:base.records.length+out.manual.length}));
 }
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url))await main();

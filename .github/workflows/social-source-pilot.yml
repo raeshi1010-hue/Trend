@@ -6,6 +6,7 @@ on:
     paths:
       - '.github/workflows/social-source-pilot.yml'
       - 'scripts/social-*.mjs'
+      - 'config/social-chrome-public.json'
   # Beijing 06:30 primary, 08:15 recovery, Fri 15:15 weekly
   schedule:
     - cron: '30 22 * * *'
@@ -82,7 +83,7 @@ jobs:
           mkdir -p docs/social/delivery
           cd docs/social/delivery
           rm -f current-delivery.zip
-          for day in $(seq 0 6); do
+          for day in $(seq 0 8); do
             datekey=$(TZ=Asia/Shanghai date -d "$day days ago" +%F)
             if [ ! -s "$datekey/daily/data.json" ]; then
               mkdir -p "$datekey/daily"
@@ -93,6 +94,10 @@ jobs:
             if [[ "$old" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ && "$old" < "$(date -d '30 days ago' +%F)" ]]; then rm -rf -- "./$old"; fi
           done
           cd ../../..
+      - name: Verify ranking snapshots and build both reports
+        env:
+          YOUTUBE_API_KEY: ${{ github.event_name != 'pull_request' && secrets.YOUTUBE_API_KEY || '' }}
+        run: |
           node scripts/social-delivery.mjs
           cd docs/social
           zip -q -r "delivery-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}.zip" delivery

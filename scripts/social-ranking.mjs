@@ -1,0 +1,72 @@
+export const unrelated=r=>/unfreeze my account|car\s*tint|auto\s*tint|^#?whatsapp\s*\+?\d+|gaming setup|minecraft|fortnite/i.test(r.title);
+const categories=[
+ [/scaffold|gerüst|échafaud|سقال/i,'脚手架'],
+ [/h20\s*(timber|beam)|木梁/i,'H20 木梁模板'],
+ [/alumin(?:ium|um).*formwork|铝模/i,'铝模板'],
+ [/plastic.*formwork|ppformwork|塑料模板/i,'塑料模板'],
+ [/table\s*formwork|flytable/i,'台模'],
+ [/film.faced|plywood/i,'建筑覆膜板'],
+ [/formwork|shuttering|schalung|coffrage|شدات/i,'其他模板'],
+ [/steel|rebar|حديد|stahl/i,'钢材与钢筋'],
+ [/roof|waterproof|leak|damp|عزل مائي/i,'屋面防水'],
+ [/insulat|thermal|عزل/i,'保温材料'],
+ [/facade|façade|cladding|window|glazing|curtain wall/i,'门窗幕墙'],
+ [/floor|epoxy|tile/i,'地坪与铺贴'],
+ [/precast|prefab/i,'预制构件'],
+ [/aggregate|quarry|cement|admixture|pigment/i,'砂石与原料'],
+ [/concrete|خرسان|béton|beton/i,'现浇混凝土'],
+ [/timber|lumber|joist|carpentry/i,'木材与木结构'],
+ [/bridge|tunnel|railway|highway/i,'桥隧与基建']
+];
+export const names=categories.map(x=>x[1]);
+export function category(r){
+ const t=r.title+' '+(r.hashtags||[]).join(' ');
+ return categories.find(([re])=>re.test(t))?.[1]||'其他与待核验';
+}
+const metrics={viewCount:'播放',view_count:'播放',views:'浏览',replies:'回复',comments:'评论',likes:'赞',score:'得分'};
+export function measure(r,history,end){
+ const k=Object.keys(metrics).find(k=>Number.isFinite(r.metrics?.[k]));
+ const out={category:category(r),unit:metrics[k],value:r.metrics?.[k],growth:{}};
+ const t=Date.parse(r.observedAt);
+ if(!k||!(t<=end+300000&&t>=end-86400000))return out;
+ for(const h of [24,72,168]){
+  let best;
+  for(const p of history){
+   const hours=(t-Date.parse(p.observedAt))/36e5;
+   if(p.url!==r.url||p.platform!==r.platform||!Number.isFinite(p.metrics?.[k])||!(Math.abs(hours-h)<=4))continue;
+   if(!best||Math.abs(hours-h)<Math.abs(best.hours-h))best={hours,delta:r.metrics[k]-p.metrics[k],baseline:p.observedAt};
+  }
+  if(best)out.growth[h]={...best,hours:+best.hours.toFixed(1)};
+ }
+ return out;
+}
+export function analyze(d,history=[]){
+ const index=new Map();
+ for(const b of history)for(const r of [...b.records,...b.manual||[]]){
+  if(!index.has(r.url))index.set(r.url,[]);
+  index.get(r.url).push(r);
+ }
+ const rows=[...d.records,...d.manual||[]];
+ for(const r of rows)r.analysis=measure(r,index.get(r.url)||[],Date.parse(d.generatedAt));
+ for(const r of d.tracked||[])r.analysis=measure(r,index.get(r.url)||[],Date.parse(d.generatedAt));
+ d.analysisVersion=5;
+ d.summary={total:rows.length,windows:{},categories:{}};
+ for(const h of [24,72,168]){
+  const pairs=[...rows,...d.tracked||[]].filter(x=>x.analysis.growth[h]);
+  d.summary.windows[h]={comparable:pairs.length,rising:pairs.filter(x=>x.analysis.growth[h].delta>0).length};
+ }
+ for(const {analysis:a} of rows)d.summary.categories[a.category]=(d.summary.categories[a.category]||0)+1;
+ return d;
+}
+export function audit(d,html){
+ const rows=[...d.records,...d.manual||[]];
+ const issues=[];
+ if(d.day!==new Date(Date.parse(d.generatedAt)+28800000).toISOString().slice(0,10))issues.push('报告日期异常');
+ if(new Set(rows.map(r=>r.url)).size!==rows.length)issues.push('原帖重复');
+ if(rows.some(r=>!/^https:\/\//.test(r.url)||!r.title))issues.push('标题或链接缺失');
+ if((html.match(/<article data-platform=/g)||[]).length!==rows.length||d.summary?.total!==rows.length)issues.push('网页与数据数量不一致');
+ if(!html.includes('id="rankMode"')||!html.includes('id="category"'))issues.push('分析控件缺失');
+ if(!rows.length)issues.push('空报告');
+ if(issues.length)throw Error(issues.join(' / '));
+ return {day:d.day,kind:d.kind,runId:d.runId,total:rows.length,missing:d.coverage.filter(c=>!rows.some(r=>r.platform===c.platform)).map(c=>c.platform),windows:d.summary.windows};
+}
