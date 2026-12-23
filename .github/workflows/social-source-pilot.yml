@@ -40,7 +40,8 @@ jobs:
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Optional public video metadata
         continue-on-error: true
-        run: python -m pip install --only-binary=:all: --no-deps yt-dlp==2026.12.12
+        run: |
+          python -m pip install --only-binary=:all: --no-deps yt-dlp==2026.12.12
       - name: Check collector syntax
         run: node --check scripts/social-pilot.mjs
       - name: Test metadata parsing and API contracts
