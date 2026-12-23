@@ -40,12 +40,8 @@ export function metadata(html,url,name){
  if(!title||!Number.isFinite(time)||/log in to|sign in to/i.test(title))return null;
  return {url,title:title.slice(0,450),author:fields.author||null,publishedAt:new Date(time).toISOString(),metrics:{},sourceKind:'公开原帖 · Open Graph'};
 }
-const pages={
- Instagram:['https://www.instagram.com/scaff_mag/','https://www.instagram.com/pericorporate/'],
- Facebook:['https://www.facebook.com/Scaffmag/','https://www.facebook.com/PERI'],
- TikTok:['https://www.tiktok.com/@whitesscaffolding','https://www.tiktok.com/tag/scaffolding'],
- Reddit:['Construction','Concrete','Roofing','Homebuilding','buildingscience','Carpentry'].map(s=>'https://www.reddit.com/r/'+s+'/new/.rss')
-};
+import {pages as profiles,config} from './social-rotation.mjs';
+const pages={...profiles,TikTok:profiles.TikTok.flatMap((u,i)=>[u,'https://www.tiktok.com/tag/'+encodeURIComponent(config.tags[i%config.tags.length])])};
 export async function collect(sources,read=publicText){
  const diagnostics={},links={};
  const get=async(url,log)=>{
