@@ -34,8 +34,9 @@ const discovered=await collect(sources);
 const t=sources.get('TikTok');
 const initial=t.items.length;
 const links=JSON.parse(await fs.readFile('config/social-videos.json','utf8'));
-const videos=[...new Set([...t.items.map(x=>x.url),...discovered.TikTok,...links])].filter(u=>/^https:\/\/www\.tiktok\.com\/@[\w.-]+\/video\/\d+\/?$/.test(u)).slice(0,4);
+const videos=[...new Set([...t.items.map(x=>x.url),...discovered.TikTok,...links])].filter(u=>/^https:\/\/www\.tiktok\.com\/@[\w.-]+\/video\/\d+\/?$/.test(u)).slice(0,8);
 for(const url of videos){
+ if(links.includes(url)&&Date.now()-Number(BigInt(url.split('/').filter(Boolean).at(-1))>>32n)*1000>8*86400000)continue;
  let embed={},v={};
  try{
   const res=await fetch('https://www.tiktok.com/oembed?url='+encodeURIComponent(url),{redirect:'error',signal:AbortSignal.timeout(10000)});
@@ -47,12 +48,12 @@ for(const url of videos){
  }catch{}
  const known=t.items.find(x=>x.url===url);
  t.status+=' · oEmbed '+(embed.author_name?'成功':'无署名')+' / yt-dlp '+(v.id?'成功':'无结果');
- const item=known||{url,title:embed.title||v.description||v.title,sourceKind:'公开单帖',metrics:{},publishedAt:v.timestamp?new Date(v.timestamp*1000).toISOString():null};
+ const item=known||{url,title:embed.title||v.description||v.title,sourceKind:links.includes(url)?'浏览器发现 · 自动核验':'公开单帖',metrics:{},publishedAt:v.timestamp?new Date(v.timestamp*1000).toISOString():null};
  item.author ||= embed.author_name||v.uploader;
  item.bgm=v.track?[v.track,v.artist].filter(Boolean).join(' · '):null;
  for(const k of ['view_count','like_count','comment_count','repost_count'])if(Number.isFinite(v[k]))item.metrics[k]=v[k];
  if(!known&&item.title)t.items.push(item);
 }
 t.publicChecks.added=t.items.length-initial;
-t.status=t.status.replace(/新增原帖 0/,'新增原帖 '+t.publicChecks.added+'（含历史探针）');
+t.status=t.status.replace(/新增原帖 0/,'新增原帖 '+t.publicChecks.added+'（含浏览器提供的链接）');
 await fs.writeFile(dir+'enriched.json',JSON.stringify({attempts:[...sources.values()].map(s=>({...s,observedAt:s.observedAt||extra.observedAt})),runtime:pilot.runtime}));

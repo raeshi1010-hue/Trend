@@ -1,3 +1,4 @@
+import {normalize} from './social-discovery.mjs';
 import {browserSupplement,renderBrowserSupplement} from './social-browser-supplement.mjs';
 import {beijingTime,mentionedPlaces} from './social-display.mjs';
 import fs from 'node:fs/promises';
@@ -89,7 +90,7 @@ function card(r){
  const tags=[...(r.hashtags||[]),...(r.title.match(/#[\p{L}\p{N}_]+/gu)||[])];
  const metrics=Object.entries(r.metrics||{}).map(([k,v])=>esc(labels[k]||k)+' '+esc(v.toLocaleString('zh-CN'))).join('　');
  return `<article data-platform="${esc(r.platform)}" data-region="${esc(r.discoveryRegion||r.market)}" data-group="${esc(r.group)}" data-topic="${esc(r.topic)}" data-period="${r.info?'人工补充':r.withinHotWindow?'本期新帖':'窗口内其他'}" data-growth="${r.change?.delta>0?'增长':''}">
- <small>${esc(r.platform)}　/　${esc(r.topic)}　·　${esc(r.group)}</small>
+ <small>${esc(r.platform)}${r.info?' · 浏览器补充':r.sourceKind==='浏览器发现 · 自动核验'?' · 浏览器发现 · 自动核验':''}　/　${esc(r.topic)}　·　${esc(r.group)}</small>
  <h3><a href="${esc(safeUrl(r.url))}" target="_blank" rel="noreferrer">${esc(r.title)} ↗</a></h3>
  <div>${esc(r.author||'作者未提供')} · ${r.info?esc(r.info):'首发 '+date(r.publishedAt)+' · 采集 '+date(r.observedAt)}</div>
  <div>市场 ${esc(r.market)} · 检索 ${esc([r.discoveryRegion,r.discoveryQuery].filter(Boolean).join(' / ')||'未限定')} ${esc(r.locationNote||'')}</div>
@@ -111,7 +112,7 @@ export function renderDelivery(d){
  <b>${auto.length}</b> 自动候选　 <b>${auto.filter(r=>r.withinHotWindow).length}</b> ${weekly?'本周':'近 24 小时'}首发　 <b>${extra.length}</b> 人工补充　 <b>${d.coverage.filter(c=>c.accepted).length}</b> / ${d.coverage.length} 本轮有入选的平台</header>
  <aside>样本主题分布（标题初筛，非平台热榜）　${ranked.map(([k,n])=>esc(k)+' '+n).join('　')}</aside>
  <main><details open><summary>采集明细与缺口 · 部分覆盖</summary><p>${esc(d.note)} 统计均不含人工补充。时间均为北京时间，人工记录沿用原页面日期。历史日报 ${esc(d.historyDays?.join('、')||'未合并')}</p>
- <table><tr><th>平台</th><th>原始</th><th>本轮入选</th><th>合并后</th><th>采集状态</th></tr>${d.coverage.map(c=>`<tr><td>${esc(c.platform)}</td><td>${c.raw}</td><td>${c.accepted}</td><td>${c.total??c.accepted}</td><td> ${esc(c.status)} ${c.publicChecks?'<details><summary>公开来源请求明细</summary>'+c.publicChecks.log.map(x=>esc(x.url)+' · '+esc(x.http||x.result)).join('<br>')+'</details>':''} ${esc([...new Set(d.excluded.filter(x=>x.platform===c.platform).map(x=>x.reason))].join('、'))}</td></tr>`).join('')}</table></details>${(d.probes||[]).map(i=>'<p>仅验证采集能力 · 未入选　<a href="'+esc(safeUrl(i.url))+'">TikTok 原帖 ↗</a>　'+esc(i.publishedAt||'日期未知')+'　音轨 '+esc(i.bgm||'未取得')+'　'+Object.entries(i.metrics||{}).map(([k,v])=>esc(labels[k]||k)+' '+esc(v)).join('　')+'（公开单帖，非 CSI）</p>').join('')}</main>
+ <table><tr><th>平台</th><th>原始</th><th>本轮入选</th><th>合并后</th><th>采集状态</th></tr>${d.coverage.map(c=>`<tr><td>${esc(c.platform)}</td><td>${c.raw}</td><td>${c.accepted}</td><td>${c.total??c.accepted}</td><td> ${esc(c.status)} ${c.publicChecks?'<details><summary>公开来源请求明细</summary>'+c.publicChecks.log.map(x=>esc(x.url)+' · '+esc(x.http||x.result)).join('<br>')+'</details>':''} ${esc([...new Set(d.excluded.filter(x=>x.platform===c.platform).map(x=>x.reason))].join('、'))}</td></tr>`).join('')}</table></details>${(d.historyChecks||[]).map(x=>'<p>浏览器核验 · 未入选　<a href="'+esc(safeUrl(x.url))+'">'+esc(x.platform)+' ↗</a>　'+esc(x.info)+'</p>').join('')}${(d.probes||[]).map(i=>'<p>仅验证采集能力 · 未入选　<a href="'+esc(safeUrl(i.url))+'">TikTok 原帖 ↗</a>　'+esc(i.publishedAt||'日期未知')+'　音轨 '+esc(i.bgm||'未取得')+'　'+Object.entries(i.metrics||{}).map(([k,v])=>esc(labels[k]||k)+' '+esc(v)).join('　')+'（公开单帖，非 CSI）</p>').join('')}</main>
  <nav>${Object.entries({platform:['全部平台',...allowedSources],region:['检索地区 / 地点线索',...markets,'市场未确认'],group:['全部客群',...topics.map(x=>x[2]),'待分类'],topic:['全部主题',...rows.map(r=>r.topic)],period:['全部记录','本期新帖','人工补充','窗口内其他'],growth:['所有互动','增长']}).map(([id,items])=>`<select aria-label="${items[0]}" id="${id}">${options(items)}</select>`).join('')}<input type=search placeholder="搜索标题、作者、标签" id=q><button id=reset>重置</button></nav>
  <p id=count></p><section>${rows.map(card).join('')}</section><nav><button id=more>再看 20 条</button></nav>
  <script>
@@ -138,7 +139,8 @@ export async function generate(root=path.resolve(path.dirname(fileURLToPath(impo
   const data=buildDelivery(pilot,extra,{kind,now});
   consolidate(data,history);
   data.probes=pilot.attempts.filter(s=>s.name==='TikTok').flatMap(s=>s.items.filter(i=>safeUrl(i.url)&&data.excluded.some(x=>x.url===i.url)).map(i=>({title:i.title,url:i.url,bgm:i.bgm,metrics:i.metrics,publishedAt:i.publishedAt})));
-  data.manual=manual.filter(x=>x.day===data.day&&safeUrl(x.url)&&new URL(x.url).hostname==='www.reddit.com');
+  data.manual=manual.filter(x=>x.day===data.day&&normalize(x.url,x.platform)&&!data.records.some(r=>r.url===x.url));
+  if(data.day==='2026-12-23')data.historyChecks=[{platform:'Instagram',url:'https://www.instagram.com/thebraceyourselfpod/reel/DghoZx9vmo5/',info:'12月4日 · 3 次赞 · 原创音频 · #scaffolding #scafflife · 超出本期'}];
   data.browserSupplement=browserSupplement(data);
   const relative=`delivery/${data.day}/${kind}`,dir=path.join(out,relative);
   await fs.mkdir(dir,{recursive:true});
