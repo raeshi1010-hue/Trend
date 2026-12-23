@@ -27,3 +27,9 @@ test('follow-up matches prior IDs and never exposes credentials',async()=>{
  assert.equal(r.rows.length,1);assert.equal(r.rows[0].metrics.viewCount,180);
  assert.ok(!JSON.stringify(await followup(history,now,'dummy',async()=>{throw Error('dummy')})).includes('dummy'));
 });
+test('refresh preserves a valid earlier comparison without changing current count',()=>{
+ const d=analyze({kind:'daily',day:'2026-12-23',generatedAt:new Date(now).toISOString(),records:[row(0,200)]},[{day:'2026-12-23',records:[row(6,110)]},{day:'2026-12-22',records:[row(30,100)]}]);
+ assert.equal(d.records[0].analysis.growth[24].delta,10);
+ assert.equal(d.records[0].metrics.viewCount,200);
+ assert.equal(d.checkpoints.length,1);
+});

@@ -82,7 +82,7 @@ export function consolidate(data,history){
  for(const c of data.coverage)c.total=data.records.filter(r=>r.platform===c.platform).length;
  for(const m of data.matrix)m.industryCount=data.records.filter(r=>r.platform===m.platform&&r.market===m.market).length;
  data.historyDays=history.map(d=>d.day);
- data.note='按首发时间筛选并按原帖链接去重。日报保留当天已入选记录，周报合并已恢复的本周日报。检索地区仅作线索。互动为累计值，增量只比较相隔20至28小时的同一原帖。';
+ data.note='按首发时间筛选并按原帖链接去重。日报保留当天已入选记录，周报合并已恢复的本周日报。检索地区仅作线索。互动为累计值，增长按同一原帖匹配 24、72、168 小时快照。';
  return data;
 }
 const labels={viewCount:'播放',views:'浏览',replies:'回复',likeCount:'赞',commentCount:'评论',view_count:'播放',like_count:'赞',comment_count:'评论',repost_count:'转发',score:'得分',likes:'赞',comments:'评论',shares:'分享',reactions:'回应'};
@@ -96,7 +96,7 @@ function card(r){
  <h3><a href="${esc(safeUrl(r.url))}" target="_blank" rel="noreferrer">${esc(r.title)} ↗</a></h3>
  <div>${esc(r.author||'作者未提供')} · ${r.info?esc(r.info):'首发 '+date(r.publishedAt)+' · 采集 '+date(r.observedAt)}</div>
  <div>市场 ${esc(r.market)} · 检索 ${esc([r.discoveryRegion,r.discoveryQuery].filter(Boolean).join(' / ')||'未限定')} ${esc(r.locationNote||'')}</div>
- <p>${esc(r.description||'')} ${metrics||(r.info?'':'互动未公开或未取得')} ${r.change?' · '+esc(labels[r.change.key])+'变化 '+esc(r.change.delta)+'（'+esc(r.change.hours)+'h）':''}</p>
+ <p>${esc(r.description||'')} ${metrics||(r.info?'':'互动未公开或未取得')} ${r.change?' · '+esc(labels[r.change.key])+'变化 '+esc(r.change.delta)+'（'+esc(r.change.hours)+'h）'+(r.change.asOf?' · 截至 '+date(r.change.asOf):''):''}</p>
  <div>标签 ${esc([...new Set(tags)].join(' ')||'未取得')} · BGM ${esc(r.bgm||'未取得')}</div>
  ${r.tags?.length?'<details><summary>来源关键词</summary>'+esc([r.tags].flat().join(' · '))+'</details>':''}
  <footer>选题建议　${esc(r.suggestion)}</footer></article>`;
@@ -116,7 +116,7 @@ export function renderDelivery(d){
  <nav>${Object.entries({platform:['全部平台',...allowedSources],category:['全部细分类目',...names,'其他与待核验'],region:['检索地区 / 地点线索',...markets,'市场未确认'],group:['全部客群',...topics.map(x=>x[2]),'待分类'],topic:['全部主题',...rows.map(r=>r.topic)],period:['全部记录','本期新帖','人工补充','窗口内其他'],growth:['所有互动','增长']}).map(([id,items])=>`<select aria-label="${items[0]}" id="${id}">${options(items)}</select>`).join('')}<input type=search placeholder="搜索标题、作者、标签" id=q><button id=reset>重置</button></nav>
  <div class="analysis"><div class="bar"><h2>热点排名</h2><select id="rankMode" aria-label="排名依据"><option value="24">24 小时增长</option><option value="72">3 天增长</option><option value="168">7 天增长</option><option value="value">累计互动</option></select></div>
  <p id="method"></p><div id="leaders"></div>
- <details><summary>计算方法与覆盖范围</summary>按同平台、同指标分别取前五。增长取同一原帖两次观察值之差，间隔允许偏差 4 小时，最近一次采集须在报告前 24 小时内。无基线不参与增长排名。累计值仅展示有指标的样本。分类根据原标题与标签初筛，地区为发现线索。跨平台同一选题保留各自原帖。</details></div>
+ <details><summary>计算方法与覆盖范围</summary>按同平台、同指标分别取前五。增长取同一原帖两次观察值之差，间隔允许偏差 4 小时，比较终点须在报告前 24 小时内，最新快照无法匹配时标注较早的比较终点。无基线不参与增长排名。累计值仅展示有指标的样本。分类根据原标题与标签初筛，地区为发现线索。跨平台同一选题保留各自原帖。</details></div>
  <div class="analysis"><div class="bar"><h2>细分类目</h2><span id="scope"></span></div><div id="breakdown"></div></div>
  <p id=count></p><section>${rows.map(card).join('')}</section><nav><button id=more>再看 20 条</button></nav>
  <template id="tracked">${(d.tracked||[]).map(classify).map(card).join('').replaceAll('<article ','<div ').replaceAll('</article>','</div>')}</template>
@@ -139,18 +139,18 @@ export function renderDelivery(d){
    rising++;
    const key=c.dataset.platform+' · '+a.unit;
    if(!groups.has(key))groups.set(key,[]);
-   groups.get(key).push({c,v,h:a.growth[field]?.hours});
+   groups.get(key).push({c,v,h:a.growth[field]?.hours,asOf:a.growth[field]?.asOf});
   }
   el('method').textContent=isTotal?'有指标 '+paired+' 条 · 累计值受发布时间影响，不能说明近期增长':'可比 '+paired+' 条 · 增长 '+rising+' 条 · 缺少可比快照 '+(list.length+past.length-paired)+' 条 · 另查历史 '+past.length+' 条（包含在可比与缺口中）';
   const out=el('leaders');out.replaceChildren();
   if(!groups.size)node(out,'p',!paired&&!isTotal?'暂无可比快照。可切换至累计互动查看已有指标。':'当前筛选范围暂无入榜记录。');
   for(const [k,items] of groups){
    const box=node(out,'div','');node(box,'h3',k);
-   for(const [i,{c,v,h}] of items.sort((a,b)=>b.v-a.v).slice(0,5).entries()){
+   for(const [i,{c,v,h,asOf}] of items.sort((a,b)=>b.v-a.v).slice(0,5).entries()){
     const a=c.querySelector('h3 a'),line=node(box,'div','');
     node(line,'strong',(isTotal?'':'+')+v.toLocaleString('zh-CN'));
     const link=node(line,'a',(i+1)+'. '+a.textContent+(past.includes(c)?' [历史]':''));link.href=a.href;link.target='_blank';link.rel='noreferrer';
-    if(!isTotal)node(line,'small',' · '+h+'h');
+    if(!isTotal)node(line,'small',' · '+h+'h'+(asOf?' · 截至 '+new Date(Date.parse(asOf)+28800000).toISOString().slice(5,16).replace('T',' '):''));
    }
   }
   el('scope').textContent=list.length+' 条 · '+counts.size+' 类';
@@ -185,7 +185,13 @@ export async function generate(root=path.resolve(path.dirname(fileURLToPath(impo
  const seed=JSON.parse(await fs.readFile(path.join(root,'config/social-baseline.json'),'utf8'));
  if(!history.some(b=>b.day===seed.day)&&now-Date.parse(seed.day+'T00:00:00+08:00')<9*DAY&&seed.day<windowFor(now,'daily').day)history.unshift(seed);
  const published=JSON.parse(await fs.readFile(path.join(root,'config/social-chrome-public.json'),'utf8'));
- const check=await followup(history,now,process.env.YOUTUBE_API_KEY);
+ const saved=JSON.parse(await fs.readFile(path.join(root,'config/social-checkpoints.json'),'utf8'));
+ const today=history.find(d=>d.day===windowFor(now,'daily').day);
+ if(today&&today.day==='2026-12-23')today.checkpoints=[...today.checkpoints||[],...saved];
+ const check=await followup(history.map(d=>{
+  const current=new Map(d.records.map(r=>[r.url,r]));
+  return {...d,records:[...d.records,...(d.checkpoints||[]).filter(x=>current.has(x.url)).map(x=>({...current.get(x.url),...x}))]};
+ }),now,process.env.YOUTUBE_API_KEY);
  for(const kind of ['daily','weekly']){
   const data=buildDelivery(pilot,extra,{kind,now});
   const known=new Set(data.records.map(r=>r.url));
@@ -201,10 +207,11 @@ export async function generate(root=path.resolve(path.dirname(fileURLToPath(impo
   data.note+=' '+check.state+'。窗口外历史原帖仅参与增长排名。';
   data.probes=pilot.attempts.filter(s=>s.name==='TikTok').flatMap(s=>s.items.filter(i=>safeUrl(i.url)&&data.excluded.some(x=>x.url===i.url)).map(i=>({title:i.title,url:i.url,bgm:i.bgm,metrics:i.metrics,publishedAt:i.publishedAt})));
   data.manual=manual.filter(x=>x.day===data.day&&normalize(x.url,x.platform)&&!data.records.some(r=>r.url===x.url));
-  for(const r of published){
+  for(const r of [...published,...history.flatMap(b=>b.manual||[])]){
+   if(!r.publishedAt||!Number.isFinite(Date.parse(r.publishedAt)))continue;
    if(!normalize(r.url,r.platform)||Date.parse(r.observedAt)>now||Date.parse(r.publishedAt)<Date.parse(data.window.start)||Date.parse(r.publishedAt)>now)continue;
    if((kind==='daily'&&r.day!==data.day)||[...data.records,...data.manual].some(x=>x.url===r.url))continue;
-   data.manual.push(r);
+   data.manual.push({...r,info:r.info||('首发 '+r.publishedAt+' · Chrome 核查 '+r.observedAt)});
   }
   analyze(data,history);
   if(data.day==='2026-12-23')data.historyChecks=[{platform:'Instagram',url:'https://www.instagram.com/thebraceyourselfpod/reel/DghoZx9vmo5/',info:'12月4日 · 3 次赞 · 原创音频 · #scaffolding #scafflife · 超出本期'}];

@@ -7,22 +7,29 @@ const categories=[
  [/table\s*formwork|flytable/i,'台模'],
  [/film.faced|plywood/i,'建筑覆膜板'],
  [/formwork|shuttering|schalung|coffrage|شدات/i,'其他模板'],
- [/steel|rebar|حديد|stahl/i,'钢材与钢筋'],
- [/roof|waterproof|leak|damp|عزل مائي/i,'屋面防水'],
+ [/steel|rebar|eisen flechte|metal framing|حديد|stahl/i,'钢材与钢筋'],
+ [/roof|waterproof|leak|damp|mould|dachy|عزل مائي/i,'屋面防水'],
  [/insulat|thermal|عزل/i,'保温材料'],
- [/facade|façade|cladding|window|glazing|curtain wall/i,'门窗幕墙'],
+ [/facade|façade|cladding|window|glazing|\bdoor|أبواب|curtain wall/i,'门窗幕墙'],
  [/floor|epoxy|tile/i,'地坪与铺贴'],
  [/precast|prefab/i,'预制构件'],
  [/aggregate|quarry|cement|admixture|pigment/i,'砂石与原料'],
  [/concrete|خرسان|béton|beton/i,'现浇混凝土'],
  [/timber|lumber|joist|carpentry/i,'木材与木结构'],
- [/bridge|tunnel|railway|highway/i,'桥隧与基建']
+ [/bridge|tunnel|railway|highway|network rail|train station|airport|viaduct|electromovilidad/i,'桥隧与基建'],
+ [/wall cavity|lintel|brick|masonry|blockwork|tiebeams|foundation|\bicf\b|фунд|stairs/i,'基础与砌体'],
+ [/gypsum|plaster|sandwichpanel|coatings|marble|#wpc|texturas/i,'装饰板材与涂料'],
+ [/excavator|crane|loader|caterpillar|pallet racking|robotics|sand cart/i,'工程机械与仓储'],
+ [/tender|quote|cost uk|preliminaries|contract|business partner|procurement/i,'采购与造价'],
+ [/residen|house|housing|hotel|casa |loft conver|museum|architect|pavilion|tower|mixed use/i,'建筑与住宅设计'],
+ [/building construction|construction site|ongoing project|demolition|jobsite|المباني/i,'施工项目']
 ];
 export const names=categories.map(x=>x[1]);
 export function category(r){
  const t=r.title+' '+(r.hashtags||[]).join(' ');
- return categories.find(([re])=>re.test(t))?.[1]||'其他与待核验';
+ return categories.find(([re])=>re.test(t))?.[1]||({'ArchDaily':'建筑与住宅设计','The Construction Index':'行业动态','SkyscraperCity':'施工项目'}[r.platform])||'其他与待核验';
 }
+names.push('行业动态');
 const metrics={viewCount:'播放',view_count:'播放',views:'浏览',replies:'回复',comments:'评论',likes:'赞',score:'得分'};
 export function measure(r,history,end){
  const k=Object.keys(metrics).find(k=>Number.isFinite(r.metrics?.[k]));
@@ -42,12 +49,29 @@ export function measure(r,history,end){
 }
 export function analyze(d,history=[]){
  const index=new Map();
- for(const b of history)for(const r of [...b.records,...b.manual||[]]){
+ for(const b of history)for(const r of [...b.records,...b.manual||[],...b.checkpoints||[]]){
   if(!index.has(r.url))index.set(r.url,[]);
   index.get(r.url).push(r);
  }
  const rows=[...d.records,...d.manual||[]];
- for(const r of rows)r.analysis=measure(r,index.get(r.url)||[],Date.parse(d.generatedAt));
+ const end=Date.parse(d.generatedAt);
+ const observations=[];
+ for(const r of rows){
+  const list=index.get(r.url)||[];
+  r.analysis=measure(r,list,end);
+  for(const snapshot of list.filter(x=>x.platform===r.platform&&Date.parse(x.observedAt)>=end-86400000&&Date.parse(x.observedAt)<Date.parse(r.observedAt)).sort((a,b)=>Date.parse(b.observedAt)-Date.parse(a.observedAt))){
+   const prior=measure(snapshot,list,end);
+   if(prior.unit!==r.analysis.unit)continue;
+   for(const [h,g] of Object.entries(prior.growth))r.analysis.growth[h]??={...g,asOf:snapshot.observedAt};
+  }
+  if(!r.info)r.change=r.analysis.growth[24]?{...r.analysis.growth[24],key:Object.keys(metrics).find(k=>Number.isFinite(r.metrics?.[k]))}:null;
+ }
+ if(d.kind==='daily'){
+  for(const b of history.filter(b=>b.day===d.day))for(const x of [...b.checkpoints||[],...b.records]){
+   if(!unrelated(x)&&x.observedAt&&Object.keys(x.metrics||{}).length)observations.push({url:x.url,platform:x.platform,metrics:x.metrics,observedAt:x.observedAt});
+  }
+  d.checkpoints=[...new Map(observations.map(x=>[x.url+x.observedAt,x])).values()];
+ }
  for(const r of d.tracked||[])r.analysis=measure(r,index.get(r.url)||[],Date.parse(d.generatedAt));
  d.analysisVersion=5;
  d.summary={total:rows.length,windows:{},categories:{}};
