@@ -1,0 +1,103 @@
+{
+  "at": "2026-12-24T05:58:16.085Z",
+  "rows": [
+    {
+      "id": "WS4128712580-Doc4128852077",
+      "title": "RFSA General Contractor and Specialty Trades Services",
+      "buyer": "Department of Public Works and Government Services (PSPC)",
+      "place": "加拿大",
+      "region": "北美",
+      "due": "2027-08-31T14:00:00",
+      "type": "Request for Supply Arrangement",
+      "url": "https://portal.us.bn.cloud.ariba.com/dashboard/public/appext/comsapsbncdiscoveryui#/RfxEvent/preview/17063969?anId=ANONYMOUS",
+      "src": "CanadaBuys",
+      "product": "脚手架",
+      "hit": "Scaffolding",
+      "stage": "资格征集"
+    },
+    {
+      "id": "WS4052927717-Doc4053526199",
+      "title": "E6TOR-23RM04 Light Construction Equipment Rental",
+      "buyer": "Department of Public Works and Government Services (PSPC)",
+      "place": "加拿大",
+      "region": "北美",
+      "due": "2028-06-29T20:00:00",
+      "type": "Request for Supply Arrangement",
+      "url": "https://canadabuys.canada.ca/en/tender-opportunities/tender-notice/ws4052927717-doc4053526199",
+      "src": "CanadaBuys",
+      "product": "脚手架",
+      "hit": "scaffolding",
+      "stage": "租赁供应资格"
+    },
+    {
+      "id": "cb-505-70833783",
+      "title": "Safety Repairs - Meaford, ON",
+      "buyer": "Department of Fisheries and Oceans (DFO)",
+      "place": "加拿大",
+      "region": "北美",
+      "due": "2027-01-11T14:00:00",
+      "type": "Request for Proposal",
+      "url": "https://canadabuys.canada.ca/en/tender-opportunities/tender-notice/cb-505-70833783",
+      "src": "CanadaBuys",
+      "product": "工程配件",
+      "hit": "guardrail",
+      "stage": "核查清单"
+    },
+    {
+      "id": "cb-776-64300264",
+      "title": "BRIDGES REHABILIATION ROCKCLIFFE AND RICHMOND KZM",
+      "buyer": "National Capital Commission (NCC)",
+      "place": "加拿大",
+      "region": "北美",
+      "due": "2027-01-07T14:00:00",
+      "type": "Request for Supply Arrangement",
+      "url": "https://canadabuys.canada.ca/en/tender-opportunities/tender-notice/cb-776-64300264",
+      "src": "CanadaBuys",
+      "product": "关联工程",
+      "hit": "bridge rehabilitation",
+      "stage": "资格征集"
+    },
+    {
+      "id": "OP00476726",
+      "title": "Design and Construction of Infrastructure & Superstructure Works including Electrification under the Eastern Türkiye Middle Corridor Railway Development (ETMIC) Project, with three Lots",
+      "buyer": "Ministry of Transport and Infrastructure, Directorate General of Infrastructure Investments",
+      "due": "2027-01-12T14:30",
+      "type": "Invitation for Bids",
+      "region": "中东",
+      "place": "Türkiye",
+      "url": "https://projects.worldbank.org/en/projects-operations/procurement-detail/OP00476726",
+      "src": "WB Türkiye",
+      "product": "关联工程",
+      "hit": "Railway Development",
+      "stage": "工程跟踪"
+    },
+    {
+      "id": "07227B0001",
+      "title": "07227B0001-Fencing and Related Concrete/Asphalt/ Electrical Construction",
+      "buyer": "Correction",
+      "region": "北美",
+      "place": "美国 · 纽约",
+      "due": "2027-01-22T11:00:00.000",
+      "type": "Solicitation",
+      "url": "https://a856-cityrecord.nyc.gov/RequestDetail/20261215014",
+      "src": "NYC",
+      "product": "关联工程",
+      "hit": "Concrete/Asphalt",
+      "stage": "工程跟踪"
+    },
+    {
+      "id": "ocds-h6vhtk-068158",
+      "title": "New Town Quarter, Edinburgh – Mid-Market Rent Residential Development",
+      "buyer": "The Wheatley Housing Group Limited",
+      "region": "欧洲",
+      "place": "英国",
+      "type": "Tender",
+      "due": "2027-02-05T12:00:00Z",
+      "url": "https://www.find-tender.service.gov.uk/Notice/119594-2026",
+      "src": "FTS",
+      "product": "关联工程",
+      "hit": "Residential Development",
+      "stage": "工程跟踪"
+    }
+  ]
+}

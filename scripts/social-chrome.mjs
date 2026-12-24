@@ -1,3 +1,4 @@
+import {renderBoard,insights} from './social-opportunities.mjs';
 import {intel} from './social-intel.mjs';
 import {audit,measure} from './social-ranking.mjs';
 import fs from 'node:fs/promises';
@@ -62,12 +63,20 @@ async function main(){
   try{const prev=JSON.parse(await fs.readFile(path.join(root,date,date+'-daily-chrome.json'),'utf8'));history.push(...(prev.manual||[]))}catch(e){if(e.code!=='ENOENT')throw e}
  }
  for(const r of out.manual)if(!r.analysis)r.analysis=measure(r,history,now);
+ if(out.chrome.accepted&&base.opportunities)out.opportunities=insights(out,{checks:base.opportunities.checks,rows:base.opportunities.rows});
  const html=out.chrome.accepted?renderDelivery(out):renderDelivery(base);
  out.summary={...base.summary,total:out.records.length+out.manual.length};
  const checks=audit(out,html);
  await fs.mkdir(dir,{recursive:true});
  const prefix=path.join(dir,day+'-'+mode+'-chrome');
  await fs.writeFile(prefix+'.json',JSON.stringify(out,null,2));
+ if(out.opportunities){
+  const bundle=path.join(dir,mode);
+  await fs.mkdir(bundle,{recursive:true});
+  await fs.writeFile(path.join(bundle,'index.html'),html);
+  await fs.writeFile(path.join(bundle,'opportunities.html'),renderBoard(out));
+  await fs.writeFile(path.join(dir,day+'-'+mode+'-opportunities.html'),renderBoard(out).replace('href="./index.html"','href="./'+day+'-'+mode+'-chrome.html"'));
+ }
  await fs.writeFile(prefix+'.html',html);
  await fs.writeFile(prefix+'-acceptance.json',JSON.stringify({...checks,added:out.chrome.accepted,cloudRun:base.runId},null,2));
  console.log(JSON.stringify({prefix,cloud:base.records.length,cloudSupplement:base.manual?.length,chrome:out.chrome.accepted,rejected:out.chrome.rejected.length,checks:out.chrome.log.length,total:base.records.length+out.manual.length}));

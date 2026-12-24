@@ -1,0 +1,217 @@
+{
+  "checked": "2026-12-24",
+  "orgs": [
+    {
+      "region": "欧洲",
+      "name": "Balfour Beatty",
+      "url": "https://www.balfourbeatty.com/",
+      "links": [
+        "https://www.facebook.com/balfourbeatty",
+        "https://www.instagram.com/balfourbeatty",
+        "https://www.linkedin.com/company/382657"
+      ],
+      "portal": "https://www.balfourbeatty.com/about-us/how-we-operate/supply-chain/our-procurement-strategy/",
+      "role": "工程商"
+    },
+    {
+      "region": "欧洲",
+      "name": "Skanska",
+      "url": "https://group.skanska.com/",
+      "links": [
+        "https://se.linkedin.com/company/skanska",
+        "https://www.instagram.com/skanskagroup"
+      ],
+      "portal": null,
+      "role": "工程商"
+    },
+    {
+      "region": "欧洲",
+      "name": "VINCI",
+      "url": "https://www.vinci.com/",
+      "links": [
+        "https://www.facebook.com/VINCI.Group",
+        "https://www.linkedin.com/company/vinci",
+        "https://www.instagram.com/vinci.group"
+      ],
+      "portal": null,
+      "role": "工程商"
+    },
+    {
+      "region": "北美",
+      "name": "Turner Construction",
+      "url": "https://www.turnerconstruction.com/",
+      "links": [
+        "https://www.facebook.com/turnerconstruction",
+        "https://www.instagram.com/turnerconstructioncompany",
+        "https://www.linkedin.com/company/turner-construction-company"
+      ],
+      "portal": "https://www.turnerconstruction.com/subcontractors",
+      "role": "工程商"
+    },
+    {
+      "region": "北美",
+      "name": "PCL",
+      "url": "https://www.pcl.com/",
+      "links": [],
+      "portal": null,
+      "role": "工程商"
+    },
+    {
+      "region": "北美",
+      "name": "Bechtel",
+      "url": "https://www.bechtel.com/",
+      "links": [
+        "https://www.linkedin.com/company/bechtel-corporation",
+        "https://www.facebook.com/bechtelcorp"
+      ],
+      "portal": "https://www.bechtel.com/supplier/",
+      "role": "工程商"
+    },
+    {
+      "region": "北美",
+      "name": "Kiewit",
+      "url": "https://www.kiewit.com/",
+      "links": [
+        "https://www.facebook.com/kiewit",
+        "https://www.instagram.com/kiewitcorp",
+        "https://www.linkedin.com/company/kiewit"
+      ],
+      "portal": "https://www.kiewit.com/services-and-solutions/procurement/",
+      "role": "工程商"
+    },
+    {
+      "region": "中东",
+      "name": "ALEC",
+      "url": "https://www.alec.ae/",
+      "links": [
+        "https://www.instagram.com/alecbuilding",
+        "https://www.facebook.com/ALECHoldings",
+        "https://www.linkedin.com/company/alecholdings",
+        "https://www.linkedin.com/company/alecbuilding",
+        "https://www.facebook.com/ALECbuilding"
+      ],
+      "portal": null,
+      "role": "工程商"
+    },
+    {
+      "region": "中东",
+      "name": "ASGC",
+      "url": "https://www.asgcgroup.com/",
+      "links": [
+        "https://www.linkedin.com/company/ASGCUAE",
+        "https://www.facebook.com/ASGCUAE",
+        "https://www.instagram.com/asgcuae"
+      ],
+      "portal": null,
+      "role": "工程商"
+    },
+    {
+      "region": "中东",
+      "name": "Al Bawani",
+      "url": "https://www.albawani.net/",
+      "links": [
+        "https://www.linkedin.com/company/albawani",
+        "https://instagram.com/albawani",
+        "https://facebook.com/albawani",
+        "https://linkedin.com/company/albawani"
+      ],
+      "portal": null,
+      "role": "工程商"
+    },
+    {
+      "region": "中东",
+      "name": "NEOM",
+      "url": "https://www.neom.com/",
+      "links": [
+        "https://www.facebook.com/NEOM",
+        "https://www.linkedin.com/company/discoverneom",
+        "https://www.instagram.com/neom",
+        "https://www.tiktok.com/@neom"
+      ],
+      "portal": "https://www.neom.com/en-us/our-business/suppliers",
+      "role": "项目业主"
+    },
+    {
+      "region": "欧洲",
+      "name": "PERI",
+      "url": "https://www.peri.com/",
+      "links": [
+        "https://www.linkedin.com/company/peri",
+        "https://www.facebook.com/PERI",
+        "https://www.instagram.com/pericorporate"
+      ],
+      "portal": "https://www.peri.com/en/company/peri-global-procurement.html",
+      "role": "竞品"
+    },
+    {
+      "region": "欧洲",
+      "name": "Doka",
+      "url": "https://www.doka.com/",
+      "links": [
+        "https://www.facebook.com/DokaUSA",
+        "https://www.linkedin.com/company/doka",
+        "https://www.linkedin.com/company/doka-usa",
+        "https://www.instagram.com/dokausa",
+        "https://www.facebook.com/DokaNorthAmerica"
+      ],
+      "portal": null,
+      "role": "竞品"
+    },
+    {
+      "region": "欧洲",
+      "name": "Layher",
+      "url": "https://www.layher.com/",
+      "links": [
+        "https://www.facebook.com/layher",
+        "https://de.linkedin.com/company/layher-geruest",
+        "https://www.instagram.com/layhergermany",
+        "https://www.tiktok.com/@layhergermany"
+      ],
+      "portal": null,
+      "role": "竞品"
+    },
+    {
+      "region": "北美",
+      "name": "BrandSafway",
+      "url": "https://brandsafway.com/",
+      "links": [
+        "https://www.facebook.com/BrandSafway",
+        "https://www.linkedin.com/company/brandsafway",
+        "https://www.instagram.com/brandsafway"
+      ],
+      "portal": null,
+      "role": "竞品"
+    },
+    {
+      "region": "中东",
+      "name": "Dutco",
+      "url": "https://www.dutco.com/",
+      "links": [],
+      "portal": null,
+      "role": "工程商"
+    }
+  ],
+  "comments": [
+    {
+      "date": "2026-12-23T21:11:29Z",
+      "url": "https://www.reddit.com/r/HomeImprovement/comments/1ys3rw2/comment/19ukoktpq6vsy/",
+      "topic": "防水报价",
+      "summary": "讨论者追问防水膜和排水板是否包含在报价中。",
+      "next": "提供工程量与材料分项表，先问清排水和恢复范围。"
+    },
+    {
+      "date": "2026-12-23T15:34:03Z",
+      "url": "https://www.reddit.com/r/HomeImprovement/comments/1yruj6t/comment/19uk9iztcpsqq/",
+      "topic": "吊顶选材",
+      "summary": "一名用户分享了板材、接缝压条与保温层的安装经验。",
+      "next": "展示接缝处理特写及工时，单一用户体验不能代表普遍性能。"
+    },
+    {
+      "date": "2026-12-23T16:24:19Z",
+      "url": "https://www.reddit.com/r/HomeImprovement/comments/1yruj6t/comment/19ukbrpv0ti9x/",
+      "topic": "实拍需求",
+      "summary": "发帖业主追问能否提供照片。",
+      "next": "用完工图与局部节点说明替代宣传口号。"
+    }
+  ]
+}
