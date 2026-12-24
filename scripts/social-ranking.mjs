@@ -1,5 +1,8 @@
 export const unrelated=r=>/unfreeze my account|car\s*tint|auto\s*tint|^#?whatsapp\s*\+?\d+|gaming setup|minecraft|fortnite/i.test(r.title);
 const categories=[
+ [/basement.{0,35}(leak|waterproof)|leak in basement|地下室渗水/i,'地下室防水'],
+ [/garage.{0,30}ceiling|ceiling to finish|吊顶选材/i,'吊顶与保温'],
+ [/altona tunnel|thulba|隧道|高架桥/i,'桥隧与基建'],
  [/scaf+old|脚手架|gerüst|échafaud|سقال/i,'脚手架'],
  [/h20\s*(timber|beam)|木梁/i,'H20 木梁模板'],
  [/alumin(?:ium|um).*formwork|铝模/i,'铝模板'],
@@ -76,7 +79,7 @@ export function analyze(d,history=[]){
   d.checkpoints=[...new Map(observations.map(x=>[x.url+x.observedAt,x])).values()];
  }
  for(const r of d.tracked||[])r.analysis=measure(r,index.get(r.url)||[],Date.parse(d.generatedAt));
- d.analysisVersion=6;
+ d.analysisVersion=7;
  d.summary={total:rows.length,windows:{},categories:{}};
  for(const h of [24,72,168]){
   const pairs=[...rows,...d.tracked||[]].filter(x=>x.analysis.growth[h]);

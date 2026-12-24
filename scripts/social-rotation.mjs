@@ -11,7 +11,7 @@ export function plan(day){
  const groups=Object.keys(config.topics);
  return Object.entries(pages).map(([platform,urls],i)=>{
   const group=groups[1+(n+i)%5],primary=config.topics[groups[0]],other=config.topics[group];
-  const profiles=[0,1].map(j=>urls[(n+i+j)%urls.length].replace(/\.rss$/,''));
-  return {platform,profiles,queries:[primary[(n+i)%primary.length],other[(n+i)%other.length]],group,tag:config.tags[(n+i)%config.tags.length]};
+  const profiles=[0,1,2,3].map(j=>urls[(n+i+j)%urls.length].replace(/\.rss$/,''));
+  return {platform,profiles,buyerQuery:config.buyerQueries[(n+i)%config.buyerQueries.length],queries:[primary[(n+i)%primary.length],other[(n+i)%other.length]],group,tag:config.tags[(n+i)%config.tags.length]};
  });
 }

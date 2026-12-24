@@ -60,7 +60,7 @@ export async function collect(sources,read=publicText){
   const queue=new Set(discover((external+'\n'+cross).replace(/href=/gi,''),name));
   try{
    const start=Math.floor((Date.now()+28800000)/86400000)%pages[name].length;
-   for(let j=0;j<(name==='Reddit'?4:3);j++){
+   for(let j=0;j<(name==='Reddit'?6:4);j++){
     const url=pages[name][(start+j)%pages[name].length],r=await get(url,log);
     if(!r.ok){
      if(['rate_limited','access_restricted','certificate_error'].includes(r.kind)){blocked=true;break}
@@ -71,14 +71,14 @@ export async function collect(sources,read=publicText){
     }else for(const link of discover(r.body,name))queue.add(link);
    }
    if(!blocked&&['Instagram','Facebook'].includes(name)){
-    for(const url of [...queue].slice(0,3)){
+    for(const url of [...queue].slice(0,5)){
      const r=await get(url,log);
      if(!r.ok)break;
      add(metadata(r.body,url,name));
     }
    }
   }catch{log.push({result:'公开数据格式未识别'})}
-  links[name]=blocked?[]:[...queue].slice(0,3);
+  links[name]=blocked?[]:[...queue].slice(0,5);
   const results=[...new Set(log.map(x=>x.http||x.result))];
   diagnostics[name]={log,industry,discovered:queue.size,added:s.items.length-count};
   s.publicChecks=diagnostics[name];

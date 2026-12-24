@@ -39,7 +39,7 @@ export function buildDelivery(pilot,extra,{now=Date.now(),kind='daily'}={}){
    const metrics=Object.fromEntries(Object.entries(item.metrics||{}).filter(([,v])=>typeof v==='number'&&Number.isFinite(v)&&v>=0));
    // Region assignment requires explicit verified evidence; language and channel location are insufficient.
    const market=markets.includes(item.market)&&item.marketVerification==='verified'&&item.marketBasis?item.market:'市场未确认';
-   records.push({firstVerified:!!item.verification?.publishedAt,platform:source.name,title:item.title,url,author:item.author||null,publishedAt:new Date(published).toISOString(),observedAt:source.observedAt,market,marketBasis:market==='市场未确认'?null:item.marketBasis,metrics,hashtags:item.hashtags||[],locationNote:item.locationNote||null,tags:item.tags??null,bgm:item.bgm??null,sourceKind:item.sourceKind||'disclosed_sample',discoveryRegion:item.discoveryRegion||null,discoveryQuery:item.discoveryQuery||null,block:'行业线索',withinHotWindow:published>=window.hotStart,note:'本次样本不代表地区热榜；累计互动不代表增长',suggestion:'创作建议：围绕原帖主题制作材料选择或施工问题讲解；发布前核对技术参数，不推断采购意向。'});
+   records.push({firstVerified:!!item.verification?.publishedAt,platform:source.name,title:item.title,url,author:item.author||null,publishedAt:new Date(published).toISOString(),observedAt:source.observedAt,market,marketBasis:market==='市场未确认'?null:item.marketBasis,metrics,hashtags:item.hashtags||[],projectCountry:item.projectCountry||null,audioId:item.audioId||null,locationNote:item.locationNote||null,tags:item.tags??null,bgm:item.bgm??null,sourceKind:item.sourceKind||'disclosed_sample',discoveryRegion:item.discoveryRegion||null,discoveryQuery:item.discoveryQuery||null,block:'行业线索',withinHotWindow:published>=window.hotStart,note:'本次样本不代表地区热榜；累计互动不代表增长',suggestion:'创作建议：围绕原帖主题制作材料选择或施工问题讲解；发布前核对技术参数，不推断采购意向。'});
   }
   coverage.push({publicChecks:source.publicChecks||null,platform:source.name,status:source.status,observedAt:source.observedAt,stale:!fresh,raw:(source.items||[]).length,accepted:kept,queries:source.queries||null,detailError:source.detailError||null});
  }
@@ -93,16 +93,16 @@ function card(r){
  const date=v=>new Date(Date.parse(v)+28800000).toISOString().slice(0,16).replace('T',' ');
  const tags=[...(r.hashtags||[]),...(r.title.match(/#[\p{L}\p{N}_]+/gu)||[])];
  const metrics=Object.entries(r.metrics||{}).map(([k,v])=>esc(labels[k]||k)+' '+esc(v.toLocaleString('zh-CN'))).join('　');
- return `<article data-platform="${esc(r.platform)}" data-analysis="${esc(JSON.stringify(r.analysis||{category:category(r),growth:{}}))}" data-category="${esc(category(r))}" data-region="${esc(x.region)}" data-stage="${esc(x.stage)}" data-intel="${esc(JSON.stringify(x))}" data-group="${esc(r.group)}" data-topic="${esc(r.topic)}" data-period="${r.info?'人工补充':r.withinHotWindow?'本期新帖':'窗口内其他'}" data-growth="${(r.analysis?.growth?.[24]?.delta??r.change?.delta)>0?'增长':''}">
+ return `<article data-platform="${esc(r.platform)}" data-keyword="${esc([r.author,x.basis,x.audio,x.opportunity,r.description].join(' '))}" data-analysis="${esc(JSON.stringify(r.analysis||{category:category(r),growth:{}}))}" data-category="${esc(category(r))}" data-region="${esc(x.region)}" data-confidence="${esc(x.confidence)}" data-stage="${esc(x.stage)}" data-intel="${esc(JSON.stringify(x))}" data-group="${esc(r.group)}" data-topic="${esc(r.topic)}" data-period="${r.info?'人工补充':r.withinHotWindow?'本期新帖':'窗口内其他'}" data-growth="${(r.analysis?.growth?.[24]?.delta??r.change?.delta)>0?'增长':''}">
  <small>${esc(r.platform)}${r.info?' · 浏览器补充':r.sourceKind==='浏览器发现 · 自动核验'?' · 浏览器发现 · 自动核验':''}　/　${esc(category(r))}　·　${esc(r.group)}</small>
  <h3><a href="${esc(safeUrl(r.url))}" target="_blank" rel="noreferrer">${esc(r.title)} ↗</a></h3>
  <div>${esc(r.author||'作者未提供')} · ${r.info?esc(r.info):'首发 '+date(r.publishedAt)+' · 采集 '+date(r.observedAt)}</div>
- <div>${x.verified?"核验市场":"地名线索"} ${esc(x.region)} · ${esc(x.basis)} · 检索 ${esc([r.discoveryRegion,r.discoveryQuery].filter(Boolean).join(' / ')||'未限定')} ${esc(r.locationNote||'')}</div>
+ <div>${esc(x.confidence)} ${esc(x.region)} · ${esc(x.basis)} · 检索 ${esc([r.discoveryRegion,r.discoveryQuery].filter(Boolean).join(' / ')||'未限定')} ${esc(r.locationNote||'')}</div>
  <p>${esc(r.description||'')} ${metrics||(r.info?'':'互动未公开或未取得')} ${r.change?' · '+esc(labels[r.change.key])+'变化 '+esc(r.change.delta)+'（'+esc(r.change.hours)+'h）'+(r.change.asOf?' · 截至 '+date(r.change.asOf):''):''}</p>
  <div>标签 ${esc([...new Set(tags)].join(' ')||'未取得')} · BGM ${esc(r.bgm||'未取得')}</div>
  ${r.tags?.length?'<details><summary>来源关键词</summary>'+esc([r.tags].flat().join(' · '))+'</details>':''}
- <p>${x.eligible?'采购分析 · '+esc(x.stage)+' '+esc(x.evidence)+'　'+esc(x.next):'行业或地点待核，未纳入细分类目榜单'}</p>
- ${x.script.length?'<details><summary>英文创作脚本 · 22 秒</summary>'+x.script.map(s=>'<p lang="en">'+esc(s)+'</p>').join('')+'</details>':''}
+ <p>${x.eligible?'采购分析 · '+esc(x.stage)+' '+esc(x.evidence)+'　'+esc(x.next)+' · 产品方向 '+esc(x.opportunity):'行业或地点待核，未纳入细分类目榜单'}</p>
+ ${x.script.length?'<details><summary>英文创作脚本 · '+(x.custom?'场景定制':'类目参考')+' · 22 秒</summary>'+x.script.map(s=>'<p lang="en">'+esc(s)+'</p>').join('')+'</details>':''}
  <footer>选题建议　${esc(r.suggestion)}</footer></article>`;
 }
 export function renderDelivery(d){
@@ -117,16 +117,16 @@ export function renderDelivery(d){
  <aside>共 ${rows.length} 条 · 含浏览器补充 · 本期样本排名不代表平台热榜　<button id="save" onclick="const a=document.createElement('a');a.href=location.protocol==='file:'?location.href:'${d.day}-${d.kind}.html';a.download='${d.day}-${d.kind}.html';a.click()">下载独立 HTML</button></aside>
  <main><details><summary>采集明细与缺口 · 部分覆盖</summary><p>${esc(d.note)} 平台表仅计脚本采集，排名与类目包含补充。时间均为北京时间，人工记录沿用原页面日期。历史日报 ${esc(d.historyDays?.join('、')||'未合并')}</p>
  <table><tr><th>平台</th><th>原始</th><th>本轮入选</th><th>合并后</th><th>采集状态</th></tr>${d.coverage.map(c=>`<tr><td>${esc(c.platform)}</td><td>${c.raw}</td><td>${c.accepted}</td><td>${c.total??c.accepted}</td><td> ${esc(c.status)} ${c.publicChecks?'<details><summary>公开来源请求明细</summary>'+c.publicChecks.log.map(x=>esc(x.url)+' · '+esc(x.http||x.result)).join('<br>')+'</details>':''} ${esc([...new Set(d.excluded.filter(x=>x.platform===c.platform).map(x=>x.reason))].join('、'))}</td></tr>`).join('')}</table></details>${(d.historyChecks||[]).map(x=>'<p>浏览器核验 · 未入选　<a href="'+esc(safeUrl(x.url))+'">'+esc(x.platform)+' ↗</a>　'+esc(x.info)+'</p>').join('')}${(d.probes||[]).map(i=>'<p>仅验证采集能力 · 未入选　<a href="'+esc(safeUrl(i.url))+'">TikTok 原帖 ↗</a>　'+esc(i.publishedAt||'日期未知')+'　音轨 '+esc(i.bgm||'未取得')+'　'+Object.entries(i.metrics||{}).map(([k,v])=>esc(labels[k]||k)+' '+esc(v)).join('　')+'（公开单帖，非 CSI）</p>').join('')}</main>
- <nav>${Object.entries({platform:['全部平台',...allowedSources],category:['全部细分类目',...names,'其他与待核验'],region:['原帖地区线索',...markets,'多地区','市场未确认'],stage:['采购需求',...new Set(rows.map(r=>(r.intel||intel(r)).stage))],group:['全部客群',...topics.map(x=>x[2]),'待分类'],topic:['全部主题',...rows.map(r=>r.topic)],period:['全部记录','本期新帖','人工补充','窗口内其他'],growth:['所有互动','增长']}).map(([id,items])=>`<select aria-label="${items[0]}" id="${id}">${options(items)}</select>`).join('')}<input type=search placeholder="搜索标题、作者、标签" id=q><button id=reset>重置</button></nav>
+ <nav>${Object.entries({platform:['全部平台',...allowedSources],category:['全部细分类目',...names,'其他与待核验'],region:['原帖地区线索',...markets,'多地区','市场未确认'],confidence:['地点依据','项目地点已核验','正文地名线索','拍摄地点线索','多地区提及','缺少依据'],stage:['采购需求',...new Set(rows.map(r=>(r.intel||intel(r)).stage))],group:['全部客群',...topics.map(x=>x[2]),'待分类'],topic:['全部主题',...rows.map(r=>r.topic)],period:['全部记录','本期新帖','人工补充','窗口内其他'],growth:['所有互动','增长']}).map(([id,items])=>`<select aria-label="${items[0]}" id="${id}">${options(items)}</select>`).join('')}<input type=search placeholder="搜索标题、作者、标签" id=q><button id=reset>重置</button></nav>
  <div class="analysis"><div class="bar"><h2>热点排名</h2><select id="rankMode" aria-label="排名依据"><option value="24">24 小时增长</option><option value="72">3 天增长</option><option value="168">7 天增长</option><option value="value">累计互动</option></select></div>
  <p id="method"></p><div id="leaders"></div>
  <details><summary>计算方法与覆盖范围</summary>按同平台、同指标分别取前五。增长取同一原帖两次观察值之差，间隔允许偏差 4 小时，比较终点须在报告前 24 小时内，最新快照无法匹配时标注较早的比较终点。无基线不参与增长排名。累计值仅展示有指标的样本。分类根据原标题与标签初筛，地区为发现线索。跨平台同一选题保留各自原帖。</details></div>
  <div class="analysis"><div class="bar"><h2>细分类目</h2><span id="scope"></span></div><div id="breakdown"></div></div>
  <div class="analysis intel"><h2>细分类目 TOP10</h2>
- <p>先按原帖数列出前十类。展开查看每类同平台、同指标累计前十，缺少互动数据的帖子只计入样本量。地名仅代表内容提及，检索词、标签和账号均不证明项目所在地。</p><div id="top"></div>
+ <p>先按原帖数列出前十类。展开查看每类同平台、同指标累计前十，缺少互动数据的帖子只计入样本量。核验地点以原帖明确的项目位置或项目地址为据，其他地名仅代表内容提及，检索词、标签和账号均不证明项目所在地。</p><div id="top"></div>
  <div class="charts"><div><h2>热门标签</h2><div id="tagChart"></div></div><div><h2>热门 BGM</h2><div id="musicChart"></div></div></div>
- <p>按当前样本中至少两条原帖出现的标签或音轨名统计，每帖只计一次，链接指向示例。音轨同名可能对应不同录音。</p>
- <h2>采购需求分析</h2><p>按标题和摘要识别线索，逐条回看原文确认。费用咨询和维修痛点单列。展开下方原帖内的英文创作脚本查看分镜。</p><div id="leads"></div></div>
+ <p>热榜限至少两条原帖出现的标签或同平台音轨，单帖配乐单列，每帖只计一次，链接指向示例。音轨同名可能对应不同录音。</p>
+ <h2>采购需求分析与产品机会</h2><p>按标题和摘要识别线索，逐条回看原文确认。费用咨询和维修痛点单列。展开下方原帖内的英文创作脚本查看分镜。</p><div id="leads"></div></div>
  <p id=count></p><section>${rows.map(card).join('')}</section><nav><button id=more>再看 20 条</button></nav>
  <template id="tracked">${(d.tracked||[]).map(classify).map(card).join('').replaceAll('<article ','<div ').replaceAll('</article>','</div>')}</template>
  <script>
@@ -172,7 +172,7 @@ export function renderDelivery(d){
   }
  }
  function show(){
-  const match=c=>selects.every(s=>!s.selectedIndex||s.value===c.dataset[s.id])&&c.textContent.toLowerCase().includes(el('q').value.trim().toLowerCase());const list=cards.filter(match);
+  const match=c=>selects.every(s=>!s.selectedIndex||s.value===c.dataset[s.id])&&(c.querySelector('h3').textContent+' '+JSON.parse(c.dataset.intel).tags.join(' ')+' '+c.dataset.keyword).toLowerCase().includes(el('q').value.trim().toLowerCase());const list=cards.filter(match);
   const page=new Set(list.slice(0,limit));for(const c of cards)c.hidden=!page.has(c);
   rank(list,tracked.filter(match));panels(list,node,el);const n=list.length;
   el('count').textContent=n?'显示 '+page.size+' / '+n+' 条 · 原帖与浏览器补充':'没有匹配记录，请查看采集明细或重置筛选';el('more').hidden=n<=limit
@@ -194,6 +194,7 @@ export async function generate(root=path.resolve(path.dirname(fileURLToPath(impo
  }
  const seed=JSON.parse(await fs.readFile(path.join(root,'config/social-baseline.json'),'utf8'));
  if(!history.some(b=>b.day===seed.day)&&now-Date.parse(seed.day+'T00:00:00+08:00')<9*DAY&&seed.day<windowFor(now,'daily').day)history.unshift(seed);
+ const locations=JSON.parse(await fs.readFile(path.join(root,'config/social-project-locations.json'),'utf8'));
  const published=JSON.parse(await fs.readFile(path.join(root,'config/social-chrome-public.json'),'utf8'));
  const saved=JSON.parse(await fs.readFile(path.join(root,'config/social-checkpoints.json'),'utf8'));
  const today=history.find(d=>d.day===windowFor(now,'daily').day);
@@ -222,6 +223,12 @@ export async function generate(root=path.resolve(path.dirname(fileURLToPath(impo
    if(!normalize(r.url,r.platform)||Date.parse(r.observedAt)>now||Date.parse(r.publishedAt)<Date.parse(data.window.start)||Date.parse(r.publishedAt)>now)continue;
    if([...data.records,...data.manual].some(x=>x.url===r.url))continue;
    data.manual.push({...r,info:r.info||('首发 '+r.publishedAt+' · Chrome 核查 '+r.observedAt)});
+  }
+  for(const r of [...data.records,...data.manual,...data.tracked||[]]){
+   if(r.platform==='ArchDaily')r.projectCountry??=locations[r.url]||null;
+   if(r.url==='https://www.theconstructionindex.co.uk/news/view/mhclg-seeks-tenders-for-grenfell-memorial'){
+    r.description='英国 MHCLG · 前期市场调研，施工交付和采购路径尚未确定。报道提到 1 月 15 日咨询截止，正式公告待核。';
+   }
   }
   screen(data);
   analyze(data,history);
