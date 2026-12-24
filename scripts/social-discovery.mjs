@@ -60,7 +60,7 @@ export async function collect(sources,read=publicText){
   const queue=new Set(discover((external+'\n'+cross).replace(/href=/gi,''),name));
   try{
    const start=Math.floor((Date.now()+28800000)/86400000)%pages[name].length;
-   for(let j=0;j<(name==='Reddit'?3:2);j++){
+   for(let j=0;j<(name==='Reddit'?4:3);j++){
     const url=pages[name][(start+j)%pages[name].length],r=await get(url,log);
     if(!r.ok){
      if(['rate_limited','access_restricted','certificate_error'].includes(r.kind)){blocked=true;break}
