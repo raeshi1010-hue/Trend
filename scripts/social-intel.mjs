@@ -1,10 +1,10 @@
 import {category,unrelated} from './social-ranking.mjs';
 
 const places=[
- ['北美',/\b(USA|United States|California|So Cal|Texas|Florida|Chicago|New York|Canada|Canadian|Ontario|Toronto|Vancouver|Calgary|Quebec|Mexico)\b|США|कनाडा/i],
- ['欧洲',/\b(UK(?!\s*\d+\s*cm)|United Kingdom|England|Scotland|Wales|London|Oxford(?:shire)?|Manchester|Ireland|Germany|Berlin|Deutschland|France|Paris|Spain|Madrid|Italy|Poland|Netherlands|Sweden|Norway|Denmark|Belgium|Austria|Switzerland|Portugal|Finland|Romania)\b/i],
+ ['北美',/\b(USA|US(?= Built)|United States|California|So Cal|Texas|Florida|Chicago|New York|Canada|Canadian|Ontario|Toronto|Vancouver|Calgary|Quebec|Mexico)\b|США|कनाडा/i],
+ ['欧洲',/\b(UK(?!\s*\d+\s*cm)|United Kingdom|Britain|England|Scotland|Wales|London|Oxford(?:shire)?|Manchester|Ireland|Germany|Berlin|Deutschland|France|Paris|Spain|Madrid|Italy|Poland|Netherlands|Sweden|Norway|Denmark|Belgium|Austria|Switzerland|Portugal|Finland|Romania)\b|Великобритании/i],
  ['中东',/\b(Saudi Arabia|Riyadh|Jeddah|Dubai|UAE|Abu Dhabi|Qatar|Doha|Oman|Bahrain|Kuwait|Jordan|Egypt|Cairo|Türkiye|Turkey)\b|السعودية|الرياض|دبي|الإمارات|قطر|جدة|🇸🇦/i],
- ['其他地区',/\b(Philippines|India|Pakistan|Indonesia|Thailand|China|Brazil|Australia|Nigeria|Vietnam|Bangladesh|Kenya|Nepal|Malaysia|Singapore|Japan|South Africa)\b/i]
+ ['其他地区',/\b(Amaravati|Andhra Pradesh|Philippines|India|Pakistan|Indonesia|Thailand|China|Brazil|Australia|Nigeria|Vietnam|Bangladesh|Kenya|Nepal|Malaysia|Singapore|Japan|South Africa)\b|అమరావతి/i]
 ];
 const signals=[
  [/contract awarded|awarded|wins? (?:a |the )?contract|acquisition|并购|招标结束|no longer looking|tender closed/i,'成交或并购','追踪后续分包公告，勿按在招处理'],
@@ -15,6 +15,11 @@ const signals=[
  [/leaking|water damage|how (?:do|can) I (?:fix|repair)|漏水|渗漏/i,'维修痛点','核实故障位置与既有材料，仅作选题']
 ];
 const shots={
+ 'H20 木梁模板':['H20 timber beams','beam schedule','lengths, end protection and return conditions'],
+ '台模':['table formwork','floor cycle plan','lifting time and the number of table moves'],
+ '塑料模板':['plastic formwork','panel sample','panel reuse and replacement costs'],
+ '铝模板':['aluminium formwork','corner detail','custom panels and accessory counts'],
+ '建筑覆膜板':['film-faced plywood','panel edge','sheet thickness and coating specification'],
  '脚手架':['scaffold hire','access drawings','hire duration and dismantling fees'],
  '屋面防水':['roof repairs','flashing detail','removal and reinstatement allowances'],
  '钢材与钢筋':['reinforcement','bar schedule','grade and delivery weight'],
@@ -40,13 +45,17 @@ export function intel(r){
  const region=verified?r.market:found.length===1?found[0].region:found.length?'多地区':'市场未确认';
  const basis=verified?r.marketBasis:found.map(x=>x.name).join(' / ')||'缺少明确地名';
  const group=category(r);
- const reject=unrelated(r)||/football|steelers|dance floor|gaming|Constructing .* flag|high.paying .*jobs|compares the holidays|la volan|businesses i.d buy|travel vlog|job vacancies|which trade earns/i.test(plain)?'跨行业或招聘':region==='其他地区'?'明确提及其他地区':null;
+ const reject=unrelated(r)||/USA vs CANADA|world championship|dropping a glass|bottles vs concrete|turning old bottle|car crashes|why this jet|why should i hire you|football|steelers|dance floor|gaming|Constructing .* flag|high.paying .*jobs|compares the holidays|la volan|businesses i.d buy|travel vlog|job vacancies|which trade earns/i.test(plain)?'跨行业或招聘':region==='其他地区'?'明确提及其他地区':null;
  const tags=[...new Set(([...(r.hashtags||[]),r.title].join(' ').match(/#[\p{L}\p{N}_]+/gu)||[]).map(x=>x.toLowerCase()))];
- const eligible=!reject&&group!=='其他与待核验'&&!(!found.length&&places[3][1].test(tags.join(' ')));
+ const eligible=!/\buk\s*\d+\s*cm|#renosteel/i.test(t)&&!reject&&group!=='其他与待核验'&&!(!found.length&&places[3][1].test(tags.join(' ')));
  const [pattern,stage='无明确信号',next='仅作内容参考']=eligible&&signals.find(([re])=>re.test(plain))||[];
  const evidence=pattern?plain.match(pattern)[0]:'';
  const [product,detail,terms]=shots[group]||(/模板|覆膜板/.test(group)?['formwork','panel layout','reuse assumptions and cleaning time']:['project costs','scope sheet','included quantities and exclusions']);
- const script=eligible?[
+ const script=eligible&&/flashing/i.test(plain)?[
+  '0–4s · Show a skylight detail. Does this roof quote include the flashing?',
+  '4–15s · Highlight the chimney and skylight separately. Ask what comes off, what gets replaced, and whether the estimate includes restoring the roof surface.',
+  '15–22s · Put both quotes side by side. Which one spells out the cost of hidden damage?'
+ ]:eligible?[
   '0–4s · Split screen — Two estimates for '+product+'. Would you choose the lower one?',
   '4–15s · Zoom in on the '+detail+'. Before comparing prices, check '+terms+'. Mark anything missing in either offer.',
   '15–22s · Show both columns. Which line would you ask the supplier to clarify first?'

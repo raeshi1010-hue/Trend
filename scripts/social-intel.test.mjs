@@ -21,3 +21,9 @@ test('one tag per post and generic sound excluded from music',()=>{
  assert.deepEqual(x.tags,['#doka']);assert.ok(x.original);assert.equal(x.script.length,3);
  assert.equal(check('compares the holidays #construction').eligible,false);
 });
+test('screen unrelated concrete mentions and mixed locations',()=>{
+ assert.ok(check('USA vs Canada! World championship #concrete').reject);
+ assert.ok(check('Amaravati concrete pouring').reject);
+ assert.equal(check('Фундаменты в США и Великобритании').region,'多地区');
+ assert.equal(check('UK 190cm scafolding').eligible,false);
+});
