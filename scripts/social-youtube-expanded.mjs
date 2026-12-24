@@ -14,7 +14,7 @@ export async function youtubeExpanded(env=process.env,request=fetch,{now=Date.no
  const topics=['roof waterproofing','concrete formwork','facade insulation','scaffolding','floor coating','precast concrete','construction steel rebar','building facade glazing'];
  const regions=['UK','Germany','USA','Canada','Saudi Arabia','UAE'];
  const pageSize=env.SOCIAL_ROTATE==='true'?35:20;
- const scopes=discoveryScopes.map((x,i)=>env.SOCIAL_ROTATE==='true'?{...x,q:topics[(Math.floor((now+28800000)/86400000)+i)%topics.length]+' '+regions[i]}:x);
+ const scopes=discoveryScopes.map((x,i)=>env.SOCIAL_ROTATE==='true'?{...x,q:['scaffolding|formwork','Schalung|Gerüst','concrete|rebar','roofing|construction','سقالات|خرسانة','formwork|construction'][i]+'|'+topics[(Math.floor((now+28800000)/86400000)+i)%topics.length]+' '+regions[i]}:x);
  for(const scope of scopes){
   if(stop)break;
   const ids=[],tokens=new Set();let token='',pages=0,error=null;

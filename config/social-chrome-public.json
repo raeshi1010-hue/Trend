@@ -1,5 +1,289 @@
 [
   {
+    "market": "市场未确认",
+    "metrics": {
+      "view_count": 7,
+      "like_count": 0,
+      "comment_count": 0,
+      "repost_count": 0
+    },
+    "hashtags": [
+      "#SteelFormwork",
+      "#Q700Steel",
+      "#ConcreteConstruction"
+    ],
+    "sourceKind": "Chrome 公开原帖",
+    "observedAt": "2026-12-24T08:37:30+08:00",
+    "day": "2026-12-24",
+    "platform": "TikTok",
+    "author": "songmaobuildingmaterial_",
+    "url": "https://www.tiktok.com/@songmaobuildingmaterial_/video/7722010956125031732",
+    "publishedAt": "2026-12-24T00:00:00.000Z",
+    "title": "Real projects. Real formwork performance.",
+    "bgm": "原声 - Songmao Construction Formwork",
+    "suggestion": "对照项目图纸与材料清单，解释选材前需要确认的参数。"
+  },
+  {
+    "market": "市场未确认",
+    "metrics": {
+      "view_count": 6715,
+      "like_count": 217,
+      "comment_count": 4,
+      "repost_count": 1
+    },
+    "hashtags": [
+      "#fyp",
+      "#unioncarpenter",
+      "#bluecollar",
+      "#concrete",
+      "#concretecarpenter"
+    ],
+    "sourceKind": "Chrome 公开原帖",
+    "observedAt": "2026-12-24T08:37:30+08:00",
+    "day": "2026-12-24",
+    "platform": "TikTok",
+    "author": "sonofacarpenter7",
+    "url": "https://www.tiktok.com/@sonofacarpenter7/video/7721967132434517279",
+    "publishedAt": "2026-12-22T03:36:33.000Z",
+    "title": "60 seconds of Formwork Old video",
+    "bgm": "original sound · SonOfACarpenter7",
+    "suggestion": "对照项目图纸与材料清单，解释选材前需要确认的参数。"
+  },
+  {
+    "market": "市场未确认",
+    "metrics": {
+      "view_count": 23,
+      "like_count": 3,
+      "comment_count": 0,
+      "repost_count": 0
+    },
+    "hashtags": [
+      "#Excavation",
+      "#Piles",
+      "#GeotechnicalEngineering",
+      "#Earthworks"
+    ],
+    "sourceKind": "Chrome 公开原帖",
+    "observedAt": "2026-12-24T08:37:30+08:00",
+    "day": "2026-12-24",
+    "platform": "TikTok",
+    "author": "designexpertint",
+    "url": "https://www.tiktok.com/@designexpertint/video/7722184123120454919",
+    "publishedAt": "2026-12-24T00:25:00.000Z",
+    "title": "🏢 Dirt piled next to a worksite pushes too.",
+    "bgm": "original sound - Design expert INT",
+    "suggestion": "对照项目图纸与材料清单，解释选材前需要确认的参数。"
+  },
+  {
+    "market": "市场未确认",
+    "metrics": {
+      "view_count": 146,
+      "like_count": 7,
+      "comment_count": 0,
+      "repost_count": 0
+    },
+    "hashtags": [
+      "#SoakawayPit",
+      "#SepticTank",
+      "#RuralHome",
+      "#Wastewater"
+    ],
+    "sourceKind": "Chrome 公开原帖",
+    "observedAt": "2026-12-24T08:37:30+08:00",
+    "day": "2026-12-24",
+    "platform": "TikTok",
+    "author": "designexpertint",
+    "url": "https://www.tiktok.com/@designexpertint/video/7722153053322956052",
+    "publishedAt": "2026-12-23T20:25:00.000Z",
+    "title": "🚽 In a house without a sewer connection, the soakaway pit should never receive wastewater directly: a grease trap,…",
+    "bgm": "original sound - Design expert INT",
+    "suggestion": "对照项目图纸与材料清单，解释选材前需要确认的参数。"
+  },
+  {
+    "market": "市场未确认",
+    "metrics": {
+      "view_count": 520,
+      "like_count": 17,
+      "comment_count": 0,
+      "repost_count": 1
+    },
+    "hashtags": [
+      "#WaterTank",
+      "#RoofSlab",
+      "#Construction",
+      "#StructuralEngineering"
+    ],
+    "sourceKind": "Chrome 公开原帖",
+    "observedAt": "2026-12-24T08:37:30+08:00",
+    "day": "2026-12-24",
+    "platform": "TikTok",
+    "author": "designexpertint",
+    "url": "https://www.tiktok.com/@designexpertint/video/7722138856656473365",
+    "publishedAt": "2026-12-23T17:25:00.000Z",
+    "title": "💧 A full 1,000-liter tank weighs about a ton, roughly as much as a small car…",
+    "bgm": "original sound - Design expert INT",
+    "suggestion": "对照项目图纸与材料清单，解释选材前需要确认的参数。"
+  },
+  {
+    "market": "市场未确认",
+    "metrics": {
+      "view_count": 900,
+      "like_count": 27,
+      "comment_count": 0,
+      "repost_count": 1
+    },
+    "hashtags": [
+      "#TVMount",
+      "#Drywall",
+      "#WallAnchors",
+      "#HollowBlock"
+    ],
+    "sourceKind": "Chrome 公开原帖",
+    "observedAt": "2026-12-24T08:37:30+08:00",
+    "day": "2026-12-24",
+    "platform": "TikTok",
+    "author": "designexpertint",
+    "url": "https://www.tiktok.com/@designexpertint/video/7721895740825423125",
+    "publishedAt": "2026-12-22T20:25:00.000Z",
+    "title": "🧱📺 Hanging a TV, a shelf or a cabinet depends more on the wall than on the screw…",
+    "bgm": "original sound - Design expert INT",
+    "suggestion": "对照项目图纸与材料清单，解释选材前需要确认的参数。"
+  },
+  {
+    "market": "市场未确认",
+    "metrics": {
+      "view_count": 1204,
+      "like_count": 32,
+      "comment_count": 0,
+      "repost_count": 2
+    },
+    "hashtags": [
+      "#StarterBars",
+      "#SecondFloor",
+      "#LapSplice",
+      "#SafeConstruction"
+    ],
+    "sourceKind": "Chrome 公开原帖",
+    "observedAt": "2026-12-24T08:37:30+08:00",
+    "day": "2026-12-24",
+    "platform": "TikTok",
+    "author": "designexpertint",
+    "url": "https://www.tiktok.com/@designexpertint/video/7721857645925256454",
+    "publishedAt": "2026-12-22T17:25:00.000Z",
+    "title": "🔩 The bars left sticking out of a roof are what tie the second-floor column to the one below…",
+    "bgm": "original sound - Design expert INT",
+    "suggestion": "对照项目图纸与材料清单，解释选材前需要确认的参数。"
+  },
+  {
+    "market": "市场未确认",
+    "metrics": {
+      "view_count": 14100,
+      "like_count": 195,
+      "comment_count": 3,
+      "repost_count": 17
+    },
+    "hashtags": [
+      "#flytableformwork",
+      "#tableformwork",
+      "#dokaformwork",
+      "#constructionproject",
+      "#dubaiproject"
+    ],
+    "sourceKind": "Chrome 公开原帖",
+    "observedAt": "2026-12-24T08:37:30+08:00",
+    "day": "2026-12-24",
+    "platform": "TikTok",
+    "author": "archerlam0",
+    "url": "https://www.tiktok.com/@archerlam0/video/7722123031484583169",
+    "publishedAt": "2026-12-22T13:41:27.000Z",
+    "title": "Table formwork",
+    "bgm": "原声 · Zeemo construction formwork",
+    "suggestion": "对照项目图纸与材料清单，解释选材前需要确认的参数。"
+  },
+  {
+    "market": "市场未确认",
+    "metrics": {
+      "view_count": 3725,
+      "like_count": 74,
+      "comment_count": 1,
+      "repost_count": 13
+    },
+    "hashtags": [
+      "#H20Beam",
+      "#TableFormwork",
+      "#SlabFormwork",
+      "#ConcreteConstruction",
+      "#FormworkSystem",
+      "#ConstructionTechnology",
+      "#ZEEMOFormwork",
+      "#ConstructionMaterials",
+      "#formwork",
+      "#construction",
+      "#doka",
+      "#peri",
+      "#dubai"
+    ],
+    "sourceKind": "Chrome 公开原帖",
+    "observedAt": "2026-12-24T08:37:30+08:00",
+    "day": "2026-12-24",
+    "platform": "TikTok",
+    "author": "james_formwork",
+    "url": "https://www.tiktok.com/@james_formwork/video/7722047283377851679",
+    "publishedAt": "2026-12-22T08:48:06.000Z",
+    "title": "H20 Timber Beam Table Formwork System…",
+    "bgm": "原聲 - Zeemo_Formwork_Scaffolding",
+    "suggestion": "对照项目图纸与材料清单，解释选材前需要确认的参数。"
+  },
+  {
+    "market": "市场未确认",
+    "metrics": {},
+    "hashtags": [],
+    "sourceKind": "Chrome 公开原帖",
+    "observedAt": "2026-12-24T08:37:30+08:00",
+    "day": "2026-12-24",
+    "platform": "Reddit",
+    "author": "r/Roofing",
+    "url": "https://www.reddit.com/r/Roofing/comments/1ys4vko/flat_roof_material_for_flashing_how_screwed_am_i/",
+    "publishedAt": "2026-12-23T21:39:56.169Z",
+    "title": "Flat Roof Material for Flashing, How Screwed Am I?",
+    "description": "So Cal 房主询问烟囱、天窗漏水后增加金属泛水板的施工难度和费用范围。",
+    "suggestion": "拆分泛水板材料、拆装人工与修复范围。"
+  },
+  {
+    "market": "市场未确认",
+    "metrics": {},
+    "hashtags": [],
+    "sourceKind": "Chrome 公开原帖",
+    "observedAt": "2026-12-24T08:37:30+08:00",
+    "day": "2026-12-24",
+    "platform": "Instagram",
+    "author": "PERI Deutschland",
+    "title": "🎅 Gerüst kann auch Weihnachten!",
+    "publishedAt": "2026-12-23T08:10:14.000Z",
+    "url": "https://www.instagram.com/peri.deutschland/p/DhSKqNIDFm6/",
+    "description": "客户用 PERI UP 脚手架做节日装置，个案不代表通用搭设方法。",
+    "suggestion": "展示创意成品，注明个案限制。"
+  },
+  {
+    "market": "市场未确认",
+    "metrics": {
+      "likes": 46,
+      "comments": 2,
+      "shares": 2
+    },
+    "hashtags": [],
+    "sourceKind": "Chrome 公开原帖",
+    "observedAt": "2026-12-24T08:37:30+08:00",
+    "day": "2026-12-24",
+    "platform": "Facebook",
+    "author": "Scaffmag",
+    "title": "Fresh from a €37.7m investment, PHD Access",
+    "description": "Bicester, Oxford UK 脚手架企业并购消息，与 H&H 收购属同一事件。",
+    "publishedAt": "2026-12-21",
+    "url": "https://www.facebook.com/Scaffmag/posts/pfbid0rqvKXiyKbpbpTpKMexUFr5bf3CV9YejjGL7uYqSjKiWiY2rbLquNETSfDFBCn2vfl",
+    "suggestion": "梳理并购后的租赁服务范围。"
+  },
+  {
     "platform": "TikTok",
     "author": "buildformworkco",
     "url": "https://www.tiktok.com/@buildformworkco/video/7722367204452224276",

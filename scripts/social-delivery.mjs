@@ -1,3 +1,4 @@
+import {intel,screen,panels} from './social-intel.mjs';
 import {followup} from './social-followup.mjs';
 import {analyze,audit,category,names,unrelated} from './social-ranking.mjs';
 import {normalize} from './social-discovery.mjs';
@@ -88,17 +89,20 @@ export function consolidate(data,history){
 const labels={viewCount:'播放',views:'浏览',replies:'回复',likeCount:'赞',commentCount:'评论',view_count:'播放',like_count:'赞',comment_count:'评论',repost_count:'转发',score:'得分',likes:'赞',comments:'评论',shares:'分享',reactions:'回应'};
 const options=values=>[...new Set(values)].filter(Boolean).map(x=>'<option>'+esc(x)+'</option>').join('');
 function card(r){
+ const x=r.intel||intel(r);
  const date=v=>new Date(Date.parse(v)+28800000).toISOString().slice(0,16).replace('T',' ');
  const tags=[...(r.hashtags||[]),...(r.title.match(/#[\p{L}\p{N}_]+/gu)||[])];
  const metrics=Object.entries(r.metrics||{}).map(([k,v])=>esc(labels[k]||k)+' '+esc(v.toLocaleString('zh-CN'))).join('　');
- return `<article data-platform="${esc(r.platform)}" data-analysis="${esc(JSON.stringify(r.analysis||{category:category(r),growth:{}}))}" data-category="${esc(category(r))}" data-region="${esc(r.discoveryRegion||r.market)}" data-group="${esc(r.group)}" data-topic="${esc(r.topic)}" data-period="${r.info?'人工补充':r.withinHotWindow?'本期新帖':'窗口内其他'}" data-growth="${(r.analysis?.growth?.[24]?.delta??r.change?.delta)>0?'增长':''}">
+ return `<article data-platform="${esc(r.platform)}" data-analysis="${esc(JSON.stringify(r.analysis||{category:category(r),growth:{}}))}" data-category="${esc(category(r))}" data-region="${esc(x.region)}" data-stage="${esc(x.stage)}" data-intel="${esc(JSON.stringify(x))}" data-group="${esc(r.group)}" data-topic="${esc(r.topic)}" data-period="${r.info?'人工补充':r.withinHotWindow?'本期新帖':'窗口内其他'}" data-growth="${(r.analysis?.growth?.[24]?.delta??r.change?.delta)>0?'增长':''}">
  <small>${esc(r.platform)}${r.info?' · 浏览器补充':r.sourceKind==='浏览器发现 · 自动核验'?' · 浏览器发现 · 自动核验':''}　/　${esc(category(r))}　·　${esc(r.group)}</small>
  <h3><a href="${esc(safeUrl(r.url))}" target="_blank" rel="noreferrer">${esc(r.title)} ↗</a></h3>
  <div>${esc(r.author||'作者未提供')} · ${r.info?esc(r.info):'首发 '+date(r.publishedAt)+' · 采集 '+date(r.observedAt)}</div>
- <div>市场 ${esc(r.market)} · 检索 ${esc([r.discoveryRegion,r.discoveryQuery].filter(Boolean).join(' / ')||'未限定')} ${esc(r.locationNote||'')}</div>
+ <div>${x.verified?"核验市场":"地名线索"} ${esc(x.region)} · ${esc(x.basis)} · 检索 ${esc([r.discoveryRegion,r.discoveryQuery].filter(Boolean).join(' / ')||'未限定')} ${esc(r.locationNote||'')}</div>
  <p>${esc(r.description||'')} ${metrics||(r.info?'':'互动未公开或未取得')} ${r.change?' · '+esc(labels[r.change.key])+'变化 '+esc(r.change.delta)+'（'+esc(r.change.hours)+'h）'+(r.change.asOf?' · 截至 '+date(r.change.asOf):''):''}</p>
  <div>标签 ${esc([...new Set(tags)].join(' ')||'未取得')} · BGM ${esc(r.bgm||'未取得')}</div>
  ${r.tags?.length?'<details><summary>来源关键词</summary>'+esc([r.tags].flat().join(' · '))+'</details>':''}
+ <p>${x.eligible?'采购分析 · '+esc(x.stage)+' '+esc(x.evidence)+'　'+esc(x.next):'行业或地点待核，未纳入细分类目榜单'}</p>
+ ${x.script.length?'<details><summary>英文创作脚本 · 22 秒</summary>'+x.script.map(s=>'<p lang="en">'+esc(s)+'</p>').join('')+'</details>':''}
  <footer>选题建议　${esc(r.suggestion)}</footer></article>`;
 }
 export function renderDelivery(d){
@@ -106,21 +110,27 @@ export function renderDelivery(d){
 
  return `<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
  <title>${d.day} 建材趋势${weekly?'周':'日'}报</title><style>
- *{box-sizing:border-box}body{margin:auto;background:#f3f4ef;color:#193537;font:15px/1.65 system-ui;max-width:1380px;padding:clamp(12px,3vw,44px)}header{background:#103e40;color:white;padding:28px;border-radius:16px}header small{color:#a5e6c7;letter-spacing:2px}h1,h3{line-height:1.35;margin:12px 0}b{color:#ffe09a;font-size:25px}a{color:inherit;text-decoration:none}a:hover,summary:hover{text-decoration:underline}summary,button{cursor:pointer}nav{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}select,input,button{max-width:100%;background:white;border:1px solid #bfcbc8;border-radius:7px;font:inherit;padding:7px;color:inherit}button{background:#155852;color:white}button:disabled{opacity:.45}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(470px,100%),1fr));gap:14px}article,main{padding:20px;background:white;border-radius:12px;overflow-wrap:anywhere;border:1px solid #dbe3de}article div,details{color:#506063;font-size:14px}small,footer{color:#106858;font-weight:600}footer{margin-top:14px;background:#edf7ef;padding:10px}main{margin:16px 0;overflow:auto}table{border-collapse:collapse;width:100%;min-width:670px;text-align:left}td,th{padding:7px;border-bottom:1px solid #dbe3de}aside{margin:15px 0} [hidden]{display:none!important}@media print{article[hidden]{display:block!important}nav{display:none}article{break-inside:avoid}}.analysis{padding:20px;background:white;border:1px solid #dbe3de;border-radius:12px;margin:12px 0}.bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap}h2{font-size:20px;margin:0}#leaders,#breakdown{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,315px),1fr));gap:14px;margin:15px 0}#leaders>div{padding:12px;background:#f3f7f5;border-radius:8px;overflow-wrap:anywhere}#leaders>div>div{border-top:1px solid #d9e7de;padding:8px 0}strong{float:right;color:#00694e;padding-left:9px}#breakdown{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:7px}#breakdown button{background:linear-gradient(to right,#bce5d3 var(--pct),#f0f5f1 var(--pct));color:#17433a;text-align:left;border:none}#breakdown button:hover{outline:2px solid #21755d}#method{color:#43635c}nav select{flex:auto}nav input{flex:2 1 200px}</style>
+ *{box-sizing:border-box}body{margin:auto;background:#f3f4ef;color:#193537;font:15px/1.65 system-ui;max-width:1380px;padding:clamp(12px,3vw,44px)}header{background:#103e40;color:white;padding:28px;border-radius:16px}header small{color:#a5e6c7;letter-spacing:2px}h1,h3{line-height:1.35;margin:12px 0}b{color:#ffe09a;font-size:25px}a{color:inherit;text-decoration:none}a:hover,summary:hover{text-decoration:underline}summary,button{cursor:pointer}nav{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}select,input,button{max-width:100%;background:white;border:1px solid #bfcbc8;border-radius:7px;font:inherit;padding:7px;color:inherit}button{background:#155852;color:white}button:disabled{opacity:.45}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(470px,100%),1fr));gap:14px}article,main{padding:20px;background:white;border-radius:12px;overflow-wrap:anywhere;border:1px solid #dbe3de}article div,details{color:#506063;font-size:14px}small,footer{color:#106858;font-weight:600}footer{margin-top:14px;background:#edf7ef;padding:10px}main{margin:16px 0;overflow:auto}table{border-collapse:collapse;width:100%;min-width:670px;text-align:left}td,th{padding:7px;border-bottom:1px solid #dbe3de}aside{margin:15px 0} [hidden]{display:none!important}@media print{article[hidden]{display:block!important}nav{display:none}article{break-inside:avoid}}.analysis{padding:20px;background:white;border:1px solid #dbe3de;border-radius:12px;margin:12px 0}.bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap}h2{font-size:20px;margin:0}#leaders,#breakdown{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,315px),1fr));gap:14px;margin:15px 0}#leaders>div{padding:12px;background:#f3f7f5;border-radius:8px;overflow-wrap:anywhere}#leaders>div>div{border-top:1px solid #d9e7de;padding:8px 0}strong{float:right;color:#00694e;padding-left:9px}#breakdown{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:7px}#breakdown button{background:linear-gradient(to right,#bce5d3 var(--pct),#f0f5f1 var(--pct));color:#17433a;text-align:left;border:none}#breakdown button:hover{outline:2px solid #21755d}#method{color:#43635c}nav select{flex:auto}nav input{flex:2 1 200px}.intel{overflow-wrap:anywhere}.intel details,article details{padding:9px 0;border-top:1px solid #ccd8dd}.intel summary,article summary{cursor:pointer;font-weight:600}.intel a,article summary{color:#00655f}.intel details div,.charts div{line-height:1.75}.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(255px,100%),1fr));gap:20px}.intel h2{margin-top:18px}</style>
  <header><small>MATERIALS　/　${d.day}　·　北京时间 ${new Date(Date.parse(d.generatedAt)+28800000).toISOString().slice(11,16)}</small>
  <h1>建材细分类目趋势 · ${weekly?'周报':'日报'}</h1>
  <b>${auto.length}</b> 脚本核验　 <b>${auto.filter(r=>r.withinHotWindow).length}</b> ${weekly?'本周':'近 24 小时'}首发　 <b>${extra.length}</b> 浏览器补充　 <b>${d.coverage.filter(c=>c.accepted).length}</b> / ${d.coverage.length} 本轮有入选的平台</header>
  <aside>共 ${rows.length} 条 · 含浏览器补充 · 本期样本排名不代表平台热榜　<button id="save" onclick="const a=document.createElement('a');a.href=location.protocol==='file:'?location.href:'${d.day}-${d.kind}.html';a.download='${d.day}-${d.kind}.html';a.click()">下载独立 HTML</button></aside>
  <main><details><summary>采集明细与缺口 · 部分覆盖</summary><p>${esc(d.note)} 平台表仅计脚本采集，排名与类目包含补充。时间均为北京时间，人工记录沿用原页面日期。历史日报 ${esc(d.historyDays?.join('、')||'未合并')}</p>
  <table><tr><th>平台</th><th>原始</th><th>本轮入选</th><th>合并后</th><th>采集状态</th></tr>${d.coverage.map(c=>`<tr><td>${esc(c.platform)}</td><td>${c.raw}</td><td>${c.accepted}</td><td>${c.total??c.accepted}</td><td> ${esc(c.status)} ${c.publicChecks?'<details><summary>公开来源请求明细</summary>'+c.publicChecks.log.map(x=>esc(x.url)+' · '+esc(x.http||x.result)).join('<br>')+'</details>':''} ${esc([...new Set(d.excluded.filter(x=>x.platform===c.platform).map(x=>x.reason))].join('、'))}</td></tr>`).join('')}</table></details>${(d.historyChecks||[]).map(x=>'<p>浏览器核验 · 未入选　<a href="'+esc(safeUrl(x.url))+'">'+esc(x.platform)+' ↗</a>　'+esc(x.info)+'</p>').join('')}${(d.probes||[]).map(i=>'<p>仅验证采集能力 · 未入选　<a href="'+esc(safeUrl(i.url))+'">TikTok 原帖 ↗</a>　'+esc(i.publishedAt||'日期未知')+'　音轨 '+esc(i.bgm||'未取得')+'　'+Object.entries(i.metrics||{}).map(([k,v])=>esc(labels[k]||k)+' '+esc(v)).join('　')+'（公开单帖，非 CSI）</p>').join('')}</main>
- <nav>${Object.entries({platform:['全部平台',...allowedSources],category:['全部细分类目',...names,'其他与待核验'],region:['检索地区 / 地点线索',...markets,'市场未确认'],group:['全部客群',...topics.map(x=>x[2]),'待分类'],topic:['全部主题',...rows.map(r=>r.topic)],period:['全部记录','本期新帖','人工补充','窗口内其他'],growth:['所有互动','增长']}).map(([id,items])=>`<select aria-label="${items[0]}" id="${id}">${options(items)}</select>`).join('')}<input type=search placeholder="搜索标题、作者、标签" id=q><button id=reset>重置</button></nav>
+ <nav>${Object.entries({platform:['全部平台',...allowedSources],category:['全部细分类目',...names,'其他与待核验'],region:['原帖地区线索',...markets,'多地区','市场未确认'],stage:['采购需求',...new Set(rows.map(r=>(r.intel||intel(r)).stage))],group:['全部客群',...topics.map(x=>x[2]),'待分类'],topic:['全部主题',...rows.map(r=>r.topic)],period:['全部记录','本期新帖','人工补充','窗口内其他'],growth:['所有互动','增长']}).map(([id,items])=>`<select aria-label="${items[0]}" id="${id}">${options(items)}</select>`).join('')}<input type=search placeholder="搜索标题、作者、标签" id=q><button id=reset>重置</button></nav>
  <div class="analysis"><div class="bar"><h2>热点排名</h2><select id="rankMode" aria-label="排名依据"><option value="24">24 小时增长</option><option value="72">3 天增长</option><option value="168">7 天增长</option><option value="value">累计互动</option></select></div>
  <p id="method"></p><div id="leaders"></div>
  <details><summary>计算方法与覆盖范围</summary>按同平台、同指标分别取前五。增长取同一原帖两次观察值之差，间隔允许偏差 4 小时，比较终点须在报告前 24 小时内，最新快照无法匹配时标注较早的比较终点。无基线不参与增长排名。累计值仅展示有指标的样本。分类根据原标题与标签初筛，地区为发现线索。跨平台同一选题保留各自原帖。</details></div>
  <div class="analysis"><div class="bar"><h2>细分类目</h2><span id="scope"></span></div><div id="breakdown"></div></div>
+ <div class="analysis intel"><h2>细分类目 TOP10</h2>
+ <p>先按原帖数列出前十类。展开查看每类同平台、同指标累计前十，缺少互动数据的帖子只计入样本量。地名仅代表内容提及，检索词、标签和账号均不证明项目所在地。</p><div id="top"></div>
+ <div class="charts"><div><h2>热门标签</h2><div id="tagChart"></div></div><div><h2>热门 BGM</h2><div id="musicChart"></div></div></div>
+ <p>按当前样本中至少两条原帖出现的标签或音轨名统计，每帖只计一次，链接指向示例。音轨同名可能对应不同录音。</p>
+ <h2>采购需求分析</h2><p>按标题和摘要识别线索，逐条回看原文确认。费用咨询和维修痛点单列。展开下方原帖内的英文创作脚本查看分镜。</p><div id="leads"></div></div>
  <p id=count></p><section>${rows.map(card).join('')}</section><nav><button id=more>再看 20 条</button></nav>
  <template id="tracked">${(d.tracked||[]).map(classify).map(card).join('').replaceAll('<article ','<div ').replaceAll('</article>','</div>')}</template>
  <script>
+ const panels=${panels.toString()};
  const tracked=[...document.getElementById('tracked').content.querySelectorAll('div[data-platform]')];
  const selects=[...document.querySelectorAll('nav select')],cards=[...document.querySelectorAll('article')],el=id=>document.getElementById(id);
  let limit=20;
@@ -164,7 +174,7 @@ export function renderDelivery(d){
  function show(){
   const match=c=>selects.every(s=>!s.selectedIndex||s.value===c.dataset[s.id])&&c.textContent.toLowerCase().includes(el('q').value.trim().toLowerCase());const list=cards.filter(match);
   const page=new Set(list.slice(0,limit));for(const c of cards)c.hidden=!page.has(c);
-  rank(list,tracked.filter(match));const n=list.length;
+  rank(list,tracked.filter(match));panels(list,node,el);const n=list.length;
   el('count').textContent=n?'显示 '+page.size+' / '+n+' 条 · 原帖与浏览器补充':'没有匹配记录，请查看采集明细或重置筛选';el('more').hidden=n<=limit
  }
  for(const s of [...selects,el('q'),el('rankMode')])s.oninput=()=>{limit=20;show()};
@@ -210,9 +220,10 @@ export async function generate(root=path.resolve(path.dirname(fileURLToPath(impo
   for(const r of [...published,...history.flatMap(b=>b.manual||[])]){
    if(!r.publishedAt||!Number.isFinite(Date.parse(r.publishedAt)))continue;
    if(!normalize(r.url,r.platform)||Date.parse(r.observedAt)>now||Date.parse(r.publishedAt)<Date.parse(data.window.start)||Date.parse(r.publishedAt)>now)continue;
-   if((kind==='daily'&&r.day!==data.day)||[...data.records,...data.manual].some(x=>x.url===r.url))continue;
+   if([...data.records,...data.manual].some(x=>x.url===r.url))continue;
    data.manual.push({...r,info:r.info||('首发 '+r.publishedAt+' · Chrome 核查 '+r.observedAt)});
   }
+  screen(data);
   analyze(data,history);
   if(data.day==='2026-12-23')data.historyChecks=[{platform:'Instagram',url:'https://www.instagram.com/thebraceyourselfpod/reel/DghoZx9vmo5/',info:'12月4日 · 3 次赞 · 原创音频 · #scaffolding #scafflife · 超出本期'}];
   data.browserSupplement=browserSupplement(data);

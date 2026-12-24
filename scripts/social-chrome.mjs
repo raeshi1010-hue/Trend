@@ -1,3 +1,4 @@
+import {intel} from './social-intel.mjs';
 import {audit,measure} from './social-ranking.mjs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -30,9 +31,11 @@ export function merge(base,batches,now=Date.now()){
    if(!url||!r.title?.trim()||!validTime||!Number.isFinite(published)||published<w.start||published>at||seen.has(key(url,p))){
     rejected.push({platform:p,reason:!url?'链接无效':seen.has(key(url,p))?'已收录':'标题或日期不符合窗口'});continue;
    }
+   const x=intel(r);
+   if(x.reject){rejected.push({platform:p,reason:x.reject});continue}
    seen.add(key(url,p));
    const metrics=Object.fromEntries(Object.entries(r.metrics||{}).filter(([k,v])=>/^(views|comments|likes|shares|score|view_count|like_count|comment_count|repost_count)$/.test(k)&&Number.isFinite(v)&&(v>=0||k==='score')));
-   accepted.push({url,platform:p,title:r.title.slice(0,360),author:r.author||null,metrics,market:'市场未确认',discoveryRegion:['北美','欧洲','中东'].includes(r.discoveryRegion)?r.discoveryRegion:null,discoveryQuery:r.discoveryQuery,description:r.description,hashtags:r.hashtags||[],bgm:r.bgm||null,suggestion:r.suggestion||'核对该项目的材料规格、使用场景与施工限制。',publishedAt:r.publishedAt,observedAt:b.observedAt,info:'首发 '+r.publishedAt+' · Chrome 核查 '+b.observedAt,sourceKind:'本地 Chrome'});
+   accepted.push({intel:x,url,platform:p,title:r.title.slice(0,360),author:r.author||null,metrics,market:'市场未确认',discoveryRegion:['北美','欧洲','中东'].includes(r.discoveryRegion)?r.discoveryRegion:null,discoveryQuery:r.discoveryQuery,description:r.description,hashtags:r.hashtags||[],bgm:r.bgm||null,suggestion:r.suggestion||'核对该项目的材料规格、使用场景与施工限制。',publishedAt:r.publishedAt,observedAt:b.observedAt,info:'首发 '+r.publishedAt+' · Chrome 核查 '+b.observedAt,sourceKind:'本地 Chrome'});
   }
  }
  return {...base,manual:[...accepted,...base.manual||[]],chrome:{accepted:accepted.length,log,rejected},note:base.note+' 本地 Chrome 新增 '+accepted.length+' 条，云端平台表保持原始统计。日期无时区的记录沿用页面日期，地区仅作线索。'+log.map(x=>x.platform+' '+x.status).join(' / ')};

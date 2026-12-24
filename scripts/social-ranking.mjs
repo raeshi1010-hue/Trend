@@ -1,12 +1,15 @@
 export const unrelated=r=>/unfreeze my account|car\s*tint|auto\s*tint|^#?whatsapp\s*\+?\d+|gaming setup|minecraft|fortnite/i.test(r.title);
 const categories=[
- [/scaffold|gerüst|échafaud|سقال/i,'脚手架'],
+ [/scaf+old|脚手架|gerüst|échafaud|سقال/i,'脚手架'],
  [/h20\s*(timber|beam)|木梁/i,'H20 木梁模板'],
  [/alumin(?:ium|um).*formwork|铝模/i,'铝模板'],
  [/plastic.*formwork|ppformwork|塑料模板/i,'塑料模板'],
  [/table\s*formwork|flytable/i,'台模'],
  [/film.faced|plywood/i,'建筑覆膜板'],
  [/formwork|shuttering|schalung|coffrage|شدات/i,'其他模板'],
+ [/starterbars|rebar|lapsplice/i,'钢材与钢筋'],
+ [/roofslab|earthworks|excavation|drywall|hollowblock/i,'基础与砌体'],
+ [/soakaway|septic|drainage|plumbing/i,'给排水'],
  [/steel|rebar|eisen flechte|metal framing|حديد|stahl/i,'钢材与钢筋'],
  [/roof|waterproof|leak|damp|mould|dachy|عزل مائي/i,'屋面防水'],
  [/insulat|thermal|عزل/i,'保温材料'],
@@ -26,7 +29,7 @@ const categories=[
 ];
 export const names=categories.map(x=>x[1]);
 export function category(r){
- const t=r.title+' '+(r.hashtags||[]).join(' ');
+ const t=r.title+' '+(r.description||'')+' '+(r.hashtags||[]).join(' ');
  return categories.find(([re])=>re.test(t))?.[1]||({'ArchDaily':'建筑与住宅设计','The Construction Index':'行业动态','SkyscraperCity':'施工项目'}[r.platform])||'其他与待核验';
 }
 names.push('行业动态');
@@ -73,7 +76,7 @@ export function analyze(d,history=[]){
   d.checkpoints=[...new Map(observations.map(x=>[x.url+x.observedAt,x])).values()];
  }
  for(const r of d.tracked||[])r.analysis=measure(r,index.get(r.url)||[],Date.parse(d.generatedAt));
- d.analysisVersion=5;
+ d.analysisVersion=6;
  d.summary={total:rows.length,windows:{},categories:{}};
  for(const h of [24,72,168]){
   const pairs=[...rows,...d.tracked||[]].filter(x=>x.analysis.growth[h]);
