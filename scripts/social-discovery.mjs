@@ -9,7 +9,13 @@ const rules={
 };
 export function normalize(value,name){
  try{
-  const u=new URL(value),[host,re]=rules[name];
+  const u=new URL(value);
+  if(name==='YouTube'){
+   const id=u.searchParams.get('v');
+   if(u.origin!=='https://www.youtube.com'||u.username||u.password||u.pathname!=='/watch'||!id||!/^[-_A-Za-z0-9]{11}$/.test(id))return null;
+   return 'https://www.youtube.com/watch?v='+id;
+  }
+  const [host,re]=rules[name];
   if(u.protocol!=='https:'||u.username||u.password||u.port||![host,'www.'+host].includes(u.hostname)||!re.test(u.pathname))return null;
   return 'https://www.'+host+u.pathname.replace(/\/$/,'')+(name==='Instagram'||name==='Reddit'?'/':'');
  }catch{return null}
