@@ -998,5 +998,73 @@
     "market": "市场未确认",
     "info": "首发 2026-12-23 · Chrome 核查 12月23日",
     "sourceKind": "Chrome 公开原帖"
+  },
+  {
+    "platform": "YouTube",
+    "title": "🧱Der Neubau #-33 Betonstützen bewehren - einschalen - betonieren - ausschalen - vor Ort 😁 am Bau",
+    "url": "https://www.youtube.com/watch?v=Yg7ibFaruzU",
+    "publishedAt": "2026-12-28T19:04:46.000Z",
+    "metrics": {
+      "viewCount": 1662
+    },
+    "day": "2026-12-29",
+    "observedAt": "2026-12-29T00:42:19.059Z",
+    "market": "市场未确认",
+    "sourceKind": "公开原帖补采",
+    "info": "首发 2026-12-29 03:04 北京时间 · TubeAlfred 补采",
+    "suggestion": "分镜展示柱钢筋、支模、浇筑和拆模流程。"
+  },
+  {
+    "platform": "Reddit",
+    "publishedAt": "2026-12-28T18:27:26.537Z",
+    "title": "Marvin window painting question",
+    "url": "https://www.reddit.com/r/Homebuilding/comments/1yvsyjc/marvin_window_painting_question/",
+    "day": "2026-12-29",
+    "observedAt": "2026-12-29T00:42:19.059Z",
+    "market": "市场未确认",
+    "sourceKind": "公开原帖补采",
+    "info": "首发 2026-12-29 02:27 北京时间 · Chrome 补采",
+    "suggestion": "核对窗框材质和涂装要求。"
+  },
+  {
+    "platform": "TikTok",
+    "title": "Adjustable steel frame columns formwork",
+    "url": "https://www.tiktok.com/@archerlam0/video/7724398783362075922",
+    "publishedAt": "2026-12-28T16:52:42Z",
+    "metrics": {
+      "viewCount": 198,
+      "likeCount": 11,
+      "commentCount": 1,
+      "repostCount": 0
+    },
+    "hashtags": [
+      "#dubaiproject",
+      "#adjustablesteelframeformwork",
+      "#steelframeformworkforcolumn",
+      "#ColumnFormwork",
+      "#FlyColumnFormwork"
+    ],
+    "bgm": "原声 · Zeemo construction formwork",
+    "day": "2026-12-29",
+    "observedAt": "2026-12-29T00:42:19.059Z",
+    "market": "市场未确认",
+    "sourceKind": "公开原帖补采",
+    "info": "首发 2026-12-29 00:52 北京时间 · yt-dlp 补采",
+    "suggestion": "展示可调柱模的尺寸范围与组装方式，迪拜仅为标签线索。"
+  },
+  {
+    "platform": "YouTube",
+    "title": "Top jali slip kaise Bandha jata hai #viral ",
+    "url": "https://www.youtube.com/watch?v=7eI6c54M454",
+    "publishedAt": "2026-12-28T16:42:23.000Z",
+    "metrics": {
+      "viewCount": 2
+    },
+    "day": "2026-12-29",
+    "observedAt": "2026-12-29T00:42:19.059Z",
+    "market": "市场未确认",
+    "sourceKind": "公开原帖补采",
+    "info": "首发 2026-12-29 00:42 北京时间 · TubeAlfred 补采",
+    "suggestion": "用现场特写说明钢筋网绑扎工序。"
   }
 ]
