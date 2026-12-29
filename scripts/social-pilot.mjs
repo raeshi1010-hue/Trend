@@ -18,7 +18,7 @@ const sources=[
  ['Reddit','https://www.reddit.com/r/Construction/new.json?limit=10','帖子、分数、评论数；接口可能限制匿名访问','不适用一般文字帖'],
  ['LinkedIn','https://www.linkedin.com/search/results/content/?keywords=construction','项目、采购和从业者讨论；搜索可能需登录','无通用BGM字段'],
  ['Houzz','https://www.houzz.com/discussions','家装、自建房、设计讨论','一般不适用'],
- ['Screwfix Community','https://community.screwfix.com/forums/builders-talk.23/index.rss','英国施工论坛RSS：标题、日期、讨论直链；互动另查','不适用'],
+ ['Screwfix Community','https://community.screwfix.com/forums/builders-talk.2004/index.rss','英国施工论坛RSS：标题、日期、讨论直链；互动另查','不适用'],
  ['DIYnot','https://www.diynot.com/diy/forums/building/index.rss','英国装修施工论坛RSS；可用性需试采','不适用'],
  ['ContractorTalk','https://www.contractortalk.com/forums/','承包商论坛：讨论、回复及浏览量需页面核验','不适用'],
  ['SkyscraperCity','https://www.skyscrapercity.com/forums/','项目、城市建设及中东工程讨论','一般不适用']

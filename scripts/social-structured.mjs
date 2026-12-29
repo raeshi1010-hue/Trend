@@ -1,3 +1,4 @@
+import {parseForum} from './social-adapters.mjs';
 import {publicText} from './social-public-http.mjs';
 const clean=s=>String(s||'').replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g,'$1').replace(/<[^>]*>/g,'').trim();
 const tag=(s,t)=>clean(s.match(new RegExp('<'+t+'(?:\\s[^>]*)?>([\\s\\S]*?)</'+t+'>','i'))?.[1]);
@@ -15,6 +16,26 @@ export function structuredItems(body,source){
 export async function structuredSource(source,options={}){
  const read=await publicText(source.url,options);
  if(!read.ok)return {...source,status:'公开来源受阻：'+read.kind,items:[],accessAttempts:read.attempts,coverage:'行业公开内容'};
- const items=structuredItems(read.body,source);
+ let items=structuredItems(read.body,source);
+ if(source.name==='Houzz'||source.name==='Screwfix Community'){
+  const houzz=source.name==='Houzz';
+  const urls=houzz?[...new Set([...read.body.matchAll(/href=["'](\/discussions\/\d+\/[\w%-]+)/gi)].map(m=>'https://www.houzz.com'+m[1]))].sort((a,b)=>Number(b.split('/')[4])-Number(a.split('/')[4])):
+   items.map(x=>x.url).filter(u=>/^https:\/\/community\.screwfix\.com\/threads\/[\w%-]+\.\d+\/$/.test(u));
+  const verified=[];
+  for(const url of urls.slice(0,houzz?5:8)){
+   const page=await publicText(url,{...options,timeoutMs:5000});
+   read.attempts.push(...page.attempts);
+   if(!page.ok){if(['rate_limited','access_restricted','certificate_error'].includes(page.kind))break;continue}
+   const body=page.body;
+   const title=houzz?clean(body.match(/<h1[^>]+itemProp="headline"[^>]*>(.*?)<\/h1>/i)?.[1]):items.find(x=>x.url===url)?.title;
+   const meta=houzz?{
+    author:clean(body.match(/itemProp="author"[^>]*>[\s\S]{0,900}?itemProp="name">([^<]+)/i)?.[1])||null,
+    publishedAt:body.match(/class="hz-question__date--created">\s*<meta itemProp="dateCreated" content="([^"]+)"/i)?.[1],metrics:{}
+   }:parseForum(body);
+   if(!title||!Number.isFinite(Date.parse(meta.publishedAt)))continue;
+   verified.push({url,title,...meta,sourceKind:'公开论坛首帖',market:'市场未确认',tags:null,bgm:null,verification:{publishedAt:true,author:!!meta.author}});
+  }
+  items=verified;
+ }
  return {...source,observedAt:read.observedAt,status:items.length?'公开结构化候选（非热榜）':'页面可达，未取得可核验结构化帖子',items,accessAttempts:read.attempts,coverage:'行业公开内容'};
 }

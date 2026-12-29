@@ -95,7 +95,7 @@ function card(r){
  const tags=[...(r.hashtags||[]),...(r.title.match(/#[\p{L}\p{N}_]+/gu)||[])];
  const metrics=Object.entries(r.metrics||{}).map(([k,v])=>esc(labels[k]||k)+' '+esc(v.toLocaleString('zh-CN'))).join('　');
  return `<article data-platform="${esc(r.platform)}" data-keyword="${esc([r.author,x.basis,x.audio,x.opportunity,r.description].join(' '))}" data-analysis="${esc(JSON.stringify(r.analysis||{category:category(r),growth:{}}))}" data-category="${esc(category(r))}" data-region="${esc(x.region)}" data-confidence="${esc(x.confidence)}" data-stage="${esc(x.stage)}" data-intel="${esc(JSON.stringify(x))}" data-group="${esc(r.group)}" data-topic="${esc(r.topic)}" data-period="${r.info?'人工补充':r.withinHotWindow?'本期新帖':'窗口内其他'}" data-growth="${(r.analysis?.growth?.[24]?.delta??r.change?.delta)>0?'增长':''}">
- <small>${esc(r.platform)}${r.info?' · 浏览器补充':r.sourceKind==='浏览器发现 · 自动核验'?' · 浏览器发现 · 自动核验':''}　/　${esc(category(r))}　·　${esc(r.group)}</small>
+ <small>${esc(r.platform)}${r.info?' · 本地补采':r.sourceKind==='浏览器发现 · 自动核验'?' · 浏览器发现 · 自动核验':''}　/　${esc(category(r))}　·　${esc(r.group)}</small>
  <h3><a href="${esc(safeUrl(r.url))}" target="_blank" rel="noreferrer">${esc(r.title)} ↗</a></h3>
  <div>${esc(r.author||'作者未提供')} · ${r.info?esc(r.info):'首发 '+date(r.publishedAt)+' · 采集 '+date(r.observedAt)}</div>
  <div>${esc(x.confidence)} ${esc(x.region)} · ${esc(x.basis)} · 检索 ${esc([r.discoveryRegion,r.discoveryQuery].filter(Boolean).join(' / ')||'未限定')} ${esc(r.locationNote||'')}</div>
@@ -114,9 +114,9 @@ export function renderDelivery(d){
  *{box-sizing:border-box}body{margin:auto;background:#f3f4ef;color:#193537;font:15px/1.65 system-ui;max-width:1380px;padding:clamp(12px,3vw,44px)}header{background:#103e40;color:white;padding:28px;border-radius:16px}header small{color:#a5e6c7;letter-spacing:2px}h1,h3{line-height:1.35;margin:12px 0}b{color:#ffe09a;font-size:25px}a{color:inherit;text-decoration:none}a:hover,summary:hover{text-decoration:underline}summary,button{cursor:pointer}nav{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}select,input,button{max-width:100%;background:white;border:1px solid #bfcbc8;border-radius:7px;font:inherit;padding:7px;color:inherit}button{background:#155852;color:white}button:disabled{opacity:.45}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(470px,100%),1fr));gap:14px}article,main{padding:20px;background:white;border-radius:12px;overflow-wrap:anywhere;border:1px solid #dbe3de}article div,details{color:#506063;font-size:14px}small,footer{color:#106858;font-weight:600}footer{margin-top:14px;background:#edf7ef;padding:10px}main{margin:16px 0;overflow:auto}table{border-collapse:collapse;width:100%;min-width:670px;text-align:left}td,th{padding:7px;border-bottom:1px solid #dbe3de}aside{margin:15px 0} [hidden]{display:none!important}@media print{article[hidden]{display:block!important}nav{display:none}article{break-inside:avoid}}.analysis{padding:20px;background:white;border:1px solid #dbe3de;border-radius:12px;margin:12px 0}.bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap}h2{font-size:20px;margin:0}#leaders,#breakdown{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,315px),1fr));gap:14px;margin:15px 0}#leaders>div{padding:12px;background:#f3f7f5;border-radius:8px;overflow-wrap:anywhere}#leaders>div>div{border-top:1px solid #d9e7de;padding:8px 0}strong{float:right;color:#00694e;padding-left:9px}#breakdown{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:7px}#breakdown button{background:linear-gradient(to right,#bce5d3 var(--pct),#f0f5f1 var(--pct));color:#17433a;text-align:left;border:none}#breakdown button:hover{outline:2px solid #21755d}#method{color:#43635c}nav select{flex:auto}nav input{flex:2 1 200px}.intel{overflow-wrap:anywhere}.intel details,article details{padding:9px 0;border-top:1px solid #ccd8dd}.intel summary,article summary{cursor:pointer;font-weight:600}.intel a,article summary{color:#00655f}.intel details div,.charts div{line-height:1.75}.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(255px,100%),1fr));gap:20px}.intel h2{margin-top:18px}header{background:linear-gradient(120deg,#072e37,#105755)}.bid8{display:block;background:#d2f7b7;color:#0b4245;border-radius:10px;padding:14px 18px;margin:16px 0;font-weight:700;text-decoration:none}.bid8:hover{background:#bef39b}article{overflow-wrap:anywhere}section{align-items:start}nav{flex-wrap:wrap}nav select{max-width:100%}</style>
  <header><small>MATERIALS　/　${d.day}　·　北京时间 ${new Date(Date.parse(d.generatedAt)+28800000).toISOString().slice(11,16)}</small>
  <h1>建材细分类目趋势 · ${weekly?'周报':'日报'}</h1>
- <b>${auto.length}</b> 脚本核验　 <b>${auto.filter(r=>r.withinHotWindow).length}</b> ${weekly?'本周':'近 24 小时'}首发　 <b>${extra.length}</b> 浏览器补充　 <b>${d.coverage.filter(c=>c.accepted).length}</b> / ${d.coverage.length} 本轮有入选的平台</header>
+ <b>${auto.length}</b> 脚本核验　 <b>${auto.filter(r=>r.withinHotWindow).length}</b> ${weekly?'本周':'近 24 小时'}首发　 <b>${extra.length}</b> 本地补采　 <b>${d.coverage.filter(c=>c.accepted).length}</b> / ${d.coverage.length} 本轮有入选的平台<br>北京时间今日行业首发 ${d.coverage.reduce((n,c)=>n+(c.today||0),0)} 条（含补采） · ${d.coverage.map(c=>esc(c.platform)+" "+(c.today||0)).join(" / ")}</header>
  ${d.opportunities?'<a class="bid8" href="./opportunities.html" onclick="if(location.pathname.endsWith(\x26quot;-chrome.html\x26quot;))this.href=location.pathname.split(\x26quot;/\x26quot;).pop().replace(\x26quot;-chrome.html\x26quot;,\x26quot;-opportunities.html\x26quot;)">采购商机看板　→　'+d.opportunities.rows.length+' 条公告与关联工程　 /　机构账号库　 /　竞品与评论</a>':''}
- <aside>共 ${rows.length} 条 · 含浏览器补充 · 本期样本排名不代表平台热榜　<button id="save" onclick="const a=document.createElement('a');a.href=location.protocol==='file:'?location.href:'${d.day}-${d.kind}.html';a.download='${d.day}-${d.kind}.html';a.click()">下载独立 HTML</button></aside>
+ <aside>共 ${rows.length} 条 · 含本地补采 · 本期样本排名不代表平台热榜　<button id="save" onclick="const a=document.createElement('a');a.href=location.protocol==='file:'?location.href:'${d.day}-${d.kind}.html';a.download='${d.day}-${d.kind}.html';a.click()">下载独立 HTML</button></aside>
  <main><details><summary>采集明细与缺口 · 部分覆盖</summary><p>${esc(d.note)} 平台表仅计脚本采集，排名与类目包含补充。时间均为北京时间，人工记录沿用原页面日期。历史日报 ${esc(d.historyDays?.join('、')||'未合并')}</p>
  <table><tr><th>平台</th><th>原始</th><th>本轮入选</th><th>合并后</th><th>采集状态</th></tr>${d.coverage.map(c=>`<tr><td>${esc(c.platform)}</td><td>${c.raw}</td><td>${c.accepted}</td><td>${c.total??c.accepted}</td><td> ${esc(c.status)} ${c.publicChecks?'<details><summary>公开来源请求明细</summary>'+c.publicChecks.log.map(x=>esc(x.url)+' · '+esc(x.http||x.result)).join('<br>')+'</details>':''} ${esc([...new Set(d.excluded.filter(x=>x.platform===c.platform).map(x=>x.reason))].join('、'))}</td></tr>`).join('')}</table></details>${(d.historyChecks||[]).map(x=>'<p>浏览器核验 · 未入选　<a href="'+esc(safeUrl(x.url))+'">'+esc(x.platform)+' ↗</a>　'+esc(x.info)+'</p>').join('')}${(d.probes||[]).map(i=>'<p>仅验证采集能力 · 未入选　<a href="'+esc(safeUrl(i.url))+'">TikTok 原帖 ↗</a>　'+esc(i.publishedAt||'日期未知')+'　音轨 '+esc(i.bgm||'未取得')+'　'+Object.entries(i.metrics||{}).map(([k,v])=>esc(labels[k]||k)+' '+esc(v)).join('　')+'（公开单帖，非 CSI）</p>').join('')}</main>
  <nav>${Object.entries({platform:['全部平台',...allowedSources],category:['全部细分类目',...names,'其他与待核验'],region:['原帖地区线索',...markets,'多地区','市场未确认'],confidence:['地点依据','项目地点已核验','正文地名线索','拍摄地点线索','多地区提及','缺少依据'],stage:['采购需求',...new Set(rows.map(r=>(r.intel||intel(r)).stage))],group:['全部客群',...topics.map(x=>x[2]),'待分类'],topic:['全部主题',...rows.map(r=>r.topic)],period:['全部记录','本期新帖','人工补充','窗口内其他'],growth:['所有互动','增长']}).map(([id,items])=>`<select aria-label="${items[0]}" id="${id}">${options(items)}</select>`).join('')}<input type=search placeholder="搜索标题、作者、标签" id=q><button id=reset>重置</button></nav>
@@ -177,7 +177,7 @@ export function renderDelivery(d){
   const match=c=>selects.every(s=>!s.selectedIndex||s.value===c.dataset[s.id])&&(c.querySelector('h3').textContent+' '+JSON.parse(c.dataset.intel).tags.join(' ')+' '+c.dataset.keyword).toLowerCase().includes(el('q').value.trim().toLowerCase());const list=cards.filter(match);
   const page=new Set(list.slice(0,limit));for(const c of cards)c.hidden=!page.has(c);
   rank(list,tracked.filter(match));panels(list,node,el);const n=list.length;
-  el('count').textContent=n?'显示 '+page.size+' / '+n+' 条 · 原帖与浏览器补充':'没有匹配记录，请查看采集明细或重置筛选';el('more').hidden=n<=limit
+  el('count').textContent=n?'显示 '+page.size+' / '+n+' 条 · 原帖与本地补采':'没有匹配记录，请查看采集明细或重置筛选';el('more').hidden=n<=limit
  }
  for(const s of [...selects,el('q'),el('rankMode')])s.oninput=()=>{limit=20;show()};
  el('reset').onclick=()=>{selects.forEach(s=>s.selectedIndex=0);el('rankMode').selectedIndex=0;el('q').value='';limit=20;show()};
@@ -221,11 +221,14 @@ export async function generate(root=path.resolve(path.dirname(fileURLToPath(impo
   data.note+=' '+check.state+'。窗口外历史原帖仅参与增长排名。';
   data.probes=pilot.attempts.filter(s=>s.name==='TikTok').flatMap(s=>s.items.filter(i=>safeUrl(i.url)&&data.excluded.some(x=>x.url===i.url)).map(i=>({title:i.title,url:i.url,bgm:i.bgm,metrics:i.metrics,publishedAt:i.publishedAt})));
   data.manual=manual.filter(x=>x.day===data.day&&normalize(x.url,x.platform)&&!data.records.some(r=>r.url===x.url));
+  const postKey=r=>normalize(r.url,r.platform)||r.url;
+  const seenPosts=new Set([...data.records,...data.manual].map(postKey));
   for(const r of [...published,...history.flatMap(b=>b.manual||[])]){
    if(!r.publishedAt||!Number.isFinite(Date.parse(r.publishedAt)))continue;
    if(!normalize(r.url,r.platform)||Date.parse(r.observedAt)>now||Date.parse(r.publishedAt)<Date.parse(data.window.start)||Date.parse(r.publishedAt)>now)continue;
-   if([...data.records,...data.manual].some(x=>x.url===r.url))continue;
-   data.manual.push({...r,info:r.info||('首发 '+r.publishedAt+' · Chrome 核查 '+r.observedAt)});
+   if(!Number.isFinite(Date.parse(r.observedAt))||Date.parse(r.observedAt)<Date.parse(r.publishedAt)||!r.title?.trim()||seenPosts.has(postKey(r)))continue;
+   seenPosts.add(postKey(r));
+   data.manual.push({...r,url:postKey(r),withinHotWindow:Date.parse(r.publishedAt)>=Date.parse(data.window.hotStart),info:r.info||('首发 '+r.publishedAt+' · '+(r.sourceKind||'本地补采')+' '+r.observedAt)});
   }
   for(const r of [...data.records,...data.manual,...data.tracked||[]]){
    if(r.platform==='ArchDaily')r.projectCountry??=locations[r.url]||null;
@@ -235,6 +238,12 @@ export async function generate(root=path.resolve(path.dirname(fileURLToPath(impo
   }
   screen(data);
   analyze(data,history);
+  for(const c of data.coverage){
+   const all=[...data.records,...data.manual].filter(r=>r.platform===c.platform);
+   c.supplemental=all.length-c.total;
+   c.merged=all.length;
+   c.today=all.filter(r=>r.intel?.eligible&&Date.parse(r.publishedAt)>=Date.parse(data.day+'T00:00:00+08:00')).length;
+  }
   data.analysisVersion=8;
   data.opportunities=insights(data,bids);
   if(data.day==='2026-12-23')data.historyChecks=[{platform:'Instagram',url:'https://www.instagram.com/thebraceyourselfpod/reel/DghoZx9vmo5/',info:'12月4日 · 3 次赞 · 原创音频 · #scaffolding #scafflife · 超出本期'}];

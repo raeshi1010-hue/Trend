@@ -2,6 +2,17 @@ import Parser from 'rss-parser';
 import {publicText} from './social-public-http.mjs';
 
 const rules={
+ LinkedIn:['linkedin.com',/^\/(?:posts\/[\w%-]+-activity-\d+[-\w]*|feed\/update\/urn:li:activity:\d+)\/?$/],
+ X:['x.com',/^\/(?:\w+|i\/web)\/status\/\d+\/?$/],
+ Houzz:['houzz.com',/^\/discussions\/\d+\/[\w%-]+\/?$/],
+ 'Screwfix Community':['community.screwfix.com',/^\/threads\/[\w%-]+\.\d+\/?$/],
+ DIYnot:['diynot.com',/^\/diy\/threads\/[\w%-]+\.\d+\/?$/],
+ ContractorTalk:['contractortalk.com',/^\/threads\/[\w%-]+\.\d+\/?$/],
+ SkyscraperCity:['skyscrapercity.com',/^\/threads\/[\w%-]+\.\d+\/?$/],
+ Pinterest:['pinterest.com',/^\/pin\/\d+\/?$/],
+ Behance:['behance.net',/^\/gallery\/\d+\/[\w%-]+\/?$/],
+ ArchDaily:['archdaily.com',/^\/\d+\/[\w%-]+\/?$/],
+ 'The Construction Index':['theconstructionindex.co.uk',/^\/news\/view\/[\w%-]+\/?$/],
  TikTok:['tiktok.com',/^\/@[\w.-]+\/video\/\d{15,22}\/?$/],
  Instagram:['instagram.com',/^\/(?:[\w.]+\/)?(?:p|reel)\/[\w-]{6,20}\/?$/],
  Facebook:['facebook.com',/^\/(?:reel\/\d{8,22}|[\w.]+\/(?:posts|videos)\/[\w-]{8,120})\/?$/],
@@ -17,7 +28,7 @@ export function normalize(value,name){
   }
   const [host,re]=rules[name];
   if(u.protocol!=='https:'||u.username||u.password||u.port||![host,'www.'+host].includes(u.hostname)||!re.test(u.pathname))return null;
-  return 'https://www.'+host+u.pathname.replace(/\/$/,'')+(name==='Instagram'||name==='Reddit'?'/':'');
+  return (['X','Screwfix Community'].includes(name)?'https://':'https://www.')+host+u.pathname.replace(/\/$/,'')+(['Instagram','Reddit','Screwfix Community','DIYnot','ContractorTalk','SkyscraperCity','Pinterest','LinkedIn'].includes(name)?'/':'');
  }catch{return null}
 }
 export function discover(html,name){

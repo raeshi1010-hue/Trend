@@ -15,7 +15,7 @@ const categories=[
  [/soakaway|septic|drainage|plumbing/i,'给排水'],
  [/steel|rebar|eisen flechte|metal framing|حديد|stahl/i,'钢材与钢筋'],
  [/roof|waterproof|leak|damp|mould|dachy|عزل مائي/i,'屋面防水'],
- [/insulat|thermal|عزل/i,'保温材料'],
+ [/cold extension|insulat|thermal|عزل/i,'保温材料'],
  [/facade|façade|cladding|window|glazing|\bdoor|أبواب|curtain wall/i,'门窗幕墙'],
  [/floor|epoxy|tile/i,'地坪与铺贴'],
  [/precast|prefab/i,'预制构件'],
