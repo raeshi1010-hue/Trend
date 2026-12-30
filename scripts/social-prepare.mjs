@@ -9,9 +9,9 @@ export function prepare(existing,batches,now=Date.now()){
  const seen=new Set(existing.map(r=>normalize(r.url,r.platform)||r.url));
  const result=[...existing];
  for(const batch of batches)for(const r of batch.items||batch){
-  const url=normalize(r.url,r.platform),pub=Date.parse(r.publishedAt),obs=Date.parse(r.observedAt||batch.now);
+  const url=normalize(r.url,r.platform),pub=Date.parse(r.publishedAt),obs=Date.parse(r.observedAt||batch.observedAt||batch.now);
   if(!url||seen.has(url)||!r.title?.trim()||unrelated(r)||r.intel?.eligible===false||r.via?.startsWith('Trend ·'))continue;
-  if(![r.publishedAt,r.observedAt||batch.now].every(t=>/T\d\d:\d\d.*(Z|[+-]\d\d:\d\d)$/.test(t)&&Number.isFinite(Date.parse(t))))continue;
+  if(![r.publishedAt,r.observedAt||batch.observedAt||batch.now].every(t=>/T\d\d:\d\d.*(Z|[+-]\d\d:\d\d)$/.test(t)&&Number.isFinite(Date.parse(t))))continue;
   if(pub>obs||obs>now||day(pub)!==day(now))continue;
   const metrics=Object.fromEntries(Object.entries(r.metrics||{}).filter(([k,v])=>/^(views?|likes?|comments?|shares?|reposts?|replies|viewCount|likeCount|commentCount|shareCount|repostCount|view_count|like_count|comment_count|repost_count)$/.test(k)&&Number.isFinite(v)&&v>=0));
   const row={platform:r.platform,url,title:r.title.trim().slice(0,500),day:day(pub),observedAt:new Date(obs).toISOString(),publishedAt:new Date(pub).toISOString(),sourceKind:'本地公开补采',market:'市场未确认',metrics};

@@ -1140,5 +1140,29 @@
     "sourceKind": "本地公开补采",
     "market": "市场未确认",
     "metrics": {}
+  },
+  {
+    "platform": "TikTok",
+    "url": "https://www.tiktok.com/@scaffold.stories/video/7724794700577656103",
+    "day": "2026-12-30",
+    "publishedAt": "2026-12-29T18:28:48.000Z",
+    "observedAt": "2026-12-30T09:00:05.8213487+08:00",
+    "author": "scaffold.stories",
+    "title": "#ScaffoldStories #Scaffolding #Scaffolder #MiniatureScaffolding #ScaffoldingLife",
+    "hashtags": [
+      "#ScaffoldStories",
+      "#Scaffolding",
+      "#Scaffolder",
+      "#MiniatureScaffolding",
+      "#ScaffoldingLife"
+    ],
+    "metrics": {
+      "view_count": 360,
+      "like_count": 21,
+      "comment_count": 0,
+      "repost_count": 0
+    },
+    "bgm": "оригинальный звук · Scaffold Stories",
+    "sourceKind": "yt-dlp · 公开原帖"
   }
 ]

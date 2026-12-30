@@ -23,7 +23,7 @@ const categories=[
  [/concrete|خرسان|béton|beton/i,'现浇混凝土'],
  [/timber|lumber|joist|carpentry/i,'木材与木结构'],
  [/bridge|tunnel|railway|highway|network rail|train station|airport|viaduct|electromovilidad/i,'桥隧与基建'],
- [/wall cavity|lintel|brick|masonry|blockwork|tiebeams|foundation|\bicf\b|фунд|stairs/i,'基础与砌体'],
+ [/wall cavity|lintel|brick|masonry|blockwork|tiebeams|foundation|\bicf\b|фунд|stairs|staircase railing/i,'基础与砌体'],
  [/gypsum|plaster|sandwichpanel|coatings|marble|#wpc|texturas/i,'装饰板材与涂料'],
  [/excavator|crane|loader|caterpillar|pallet racking|robotics|sand cart/i,'工程机械与仓储'],
  [/tender|quote|cost uk|preliminaries|contract|business partner|procurement/i,'采购与造价'],

@@ -1,3 +1,4 @@
+import {profileLinks,supplement} from './social-public-links.mjs';
 import {collect} from './social-discovery.mjs';
 import fs from 'node:fs/promises';
 import {execFile} from 'node:child_process';
@@ -39,9 +40,13 @@ for(const item of (sources.get('ArchDaily')?.items||[]).filter(x=>/^https:\/\/ww
 }
 const discovered=await collect(sources);
 const t=sources.get('TikTok');
+await supplement(sources);
+const blocked=t.publicChecks?.log?.some(c=>[401,403,429,999].includes(c.http)||['rate_limited','access_restricted','certificate_error'].includes(c.result));
+const profiles=blocked?{urls:[],checks:[]}:await profileLinks();
+t.publicChecks={...t.publicChecks,profiles:profiles.checks};
 const initial=t.items.length;
 const links=JSON.parse(await fs.readFile('config/social-videos.json','utf8'));
-const videos=[...new Set([...t.items.map(x=>x.url),...discovered.TikTok,...links])].filter(u=>/^https:\/\/www\.tiktok\.com\/@[\w.-]+\/video\/\d+\/?$/.test(u)).slice(0,14);
+const videos=blocked||profiles.checks.some(c=>c.error==="restricted")?[]:[...new Set([...profiles.urls,...t.items.map(x=>x.url),...discovered.TikTok,...links])].filter(u=>/^https:\/\/www\.tiktok\.com\/@[\w.-]+\/video\/\d+\/?$/.test(u)).slice(0,14);
 for(const url of videos){
  if(links.includes(url)&&Date.now()-Number(BigInt(url.split('/').filter(Boolean).at(-1))>>32n)*1000>8*86400000)continue;
  let embed={},v={};
@@ -60,7 +65,7 @@ for(const url of videos){
  item.audioId=typeof v.track_id==='string'&&/^\d{10,25}$/.test(String(v.track_id))?String(v.track_id):null;
  item.bgm=v.track?[v.track,v.artist].filter(Boolean).join(' · '):null;
  for(const k of ['view_count','like_count','comment_count','repost_count'])if(Number.isFinite(v[k]))item.metrics[k]=v[k];
- if(!known&&item.title)t.items.push(item);
+ if(!known&&item.title){item.hashtags=item.title.match(/#[\p{L}\p{N}_]+/gu)||[];t.items.push(item)}
 }
 t.publicChecks.added=t.items.length-initial;
 t.status=t.status.replace(/新增原帖 0/,'新增原帖 '+t.publicChecks.added+'（含浏览器提供的链接）');
