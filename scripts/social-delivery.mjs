@@ -232,7 +232,7 @@ export async function generate(root=path.resolve(path.dirname(fileURLToPath(impo
    if(!normalize(r.url,r.platform)||Date.parse(r.observedAt)>now||Date.parse(r.publishedAt)<Date.parse(data.window.start)||Date.parse(r.publishedAt)>now)continue;
    if(!Number.isFinite(Date.parse(r.observedAt))||Date.parse(r.observedAt)<Date.parse(r.publishedAt)||!r.title?.trim()||seenPosts.has(postKey(r)))continue;
    seenPosts.add(postKey(r));
-   data.manual.push({...r,url:postKey(r),withinHotWindow:Date.parse(r.publishedAt)>=Date.parse(data.window.hotStart),info:r.info||('首发 '+r.publishedAt+' · '+(r.sourceKind||'本地补采')+' '+r.observedAt)});
+   data.manual.push({...r,url:normalize(r.url,r.platform),withinHotWindow:Date.parse(r.publishedAt)>=Date.parse(data.window.hotStart),info:r.info||('首发 '+r.publishedAt+' · '+(r.sourceKind||'本地补采')+' '+r.observedAt)});
   }
   for(const r of [...data.records,...data.manual,...data.tracked||[]]){
    if(r.platform==='ArchDaily')r.projectCountry??=locations[r.url]||null;
