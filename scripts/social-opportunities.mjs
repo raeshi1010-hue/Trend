@@ -1,3 +1,4 @@
+import {demand,demandPanel} from './social-demand.mjs';
 import {readFileSync} from 'node:fs';
 const cfg=path=>JSON.parse(readFileSync(new URL('../config/'+path+'.json',import.meta.url),'utf8'));
 const directory=cfg('social-directory');
@@ -94,7 +95,7 @@ export async function collect(now,request=fetch){
 }
 export function insights(d,bids){
  const all=[...d.records,...d.manual||[]].filter(x=>x.intel?.eligible);
- const leads=all.filter(x=>/^(前期调研|招标询价待核|寻源待核|已有报价待比较|费用咨询|选材咨询|维修痛点)$/.test(x.intel.stage)).map(x=>({title:x.title,url:x.url,region:x.intel.region,product:x.intel.opportunity,stage:x.intel.stage,action:x.intel.next,evidence:x.intel.evidence,src:x.platform}));
+ const leads=all.map(demand).filter(Boolean).sort((a,b)=>b.priority-a.priority||Date.parse(b.publishedAt)-Date.parse(a.publishedAt));
  const peers=[];
  for(const [name,re,angle] of [
   ['PERI',/^(peri|pericorporate|peri deutschland)$/i,'大型工程案例。比较台车净空、断面变化和周转工序，用现场图说明适用条件。'],
@@ -128,12 +129,13 @@ export function renderBoard(d){
  </style><main><header><small>工程市场观察　 /　 ${d.day}　 ${d.kind==='daily'?'日报':'周报'}　 北京时间 ${new Date(Date.parse(d.generatedAt)+28800000).toISOString().slice(11,16)}</small>
  <h1>工程采购商机</h1><div>脚手架 · 模板 · 工程配件　 /　 <a href="./index.html">返回趋势看板 →</a></div>
  <div class="kpis">${[[direct.length,'公告明确提及产品'],[rows.length-direct.length,'关联工程'],[buyers.length,'公告采购方'],[leads.length,'社媒与行业线索']].map(([n,t])=>'<div><strong>'+n+'</strong>'+t+'</div>').join('')}</div></header>
+ ${demandPanel(leads)}
  <nav>${[['bids','采购公告',rows],['directory','机构账号库',orgList],['leads','需求线索',leads],['peers','竞品观察',peers],['voices','公开评论',comments]].map(([id,t,a])=>'<button data-tab="'+id+'">'+t+' '+a.length+'</button>').join('')}</nav>
  <div class="filter"><input type="search" id="q" aria-label="搜索" placeholder="搜索机构、产品、原文或编号"><select id="region" aria-label="地区"></select><select id="product" aria-label="产品"></select><select id="type" aria-label="类型"></select><button id="reset">重置筛选</button></div>
  <div id="status" aria-live="polite"></div><p id="empty" class="empty" hidden>当前没有匹配记录。可重置筛选或查看来源状态。</p>
  ${pane('bids','公告与关联工程',boxes(rows,r=>`<em>${esc(r.product)} · ${esc(r.stage)}</em><p><small>${esc(r.place)}　/　${esc(r.src)} · ${esc(checks.find(x=>x.src===r.src)?.status)}</small></p><h3>${link(r.url,r.title)}</h3>${esc(r.buyer)}<p><time>截止　${esc(r.due.replace('T',' ').replace('.000',''))}</time></p><small>${esc(r.id)} · ${esc(r.type)}<br>原文匹配　${esc(r.hit)}</small><p>${next[r.product]}</p>`))}
- ${pane('directory','公告采购方及企业官网索引',boxes(orgList,r=>`<em>${esc(r.region)} · ${esc(r.role)}</em><h3>${link(r.url,r.name)}</h3>${r.portal?link(r.portal,'采购或分包入口'):''}<p>${r.links.map(x=>link(x,new URL(x).hostname.split('.').at(-2)+' / '+x.split('/').at(-1))).join(' ')}</p><small>${r.role==='公告采购方'?'来源为当前公告，点击机构回看采购项目':'官网关联入口 · '+checked+' 核对 · 所属区域仅供检索'}</small>`))}
- ${pane('leads','需求反馈与前期调研',boxes(leads,r=>`<em>${esc(r.stage)} · ${esc(r.src)}</em><h3>${link(r.url,r.title)}</h3><small>${esc(r.region)} · ${esc(r.evidence)}</small><p>${esc(r.product)}</p>${esc(r.action)}`))}
+ ${pane('directory','公告采购方及企业官网索引',boxes(orgList,r=>`<em>${esc(r.region)} · ${esc(r.role)}</em><h3>${link(r.url,r.name)}</h3>${r.portal?link(r.portal,'采购或分包入口'):''}<p>${r.links.map(x=>link(x,new URL(x).hostname.split('.').at(-2)+' / '+x.split('/').at(-1))).join(' ')}</p><small>${r.role==='公告采购方'?'来源为当前公告，点击机构回看采购项目':'官网关联入口 · '+esc(r.checked||checked)+' 核对 · 所属区域仅供检索'}</small>`))}
+ ${pane('leads','需求反馈与前期调研',boxes(leads,r=>`<em>${esc(r.stage)} · ${esc(r.src)}</em><h3>${link(r.url,r.title)}</h3><small>${esc(r.region)} · ${esc(r.evidence)}</small><p>${esc(r.product)}　${esc(r.qty)}　${esc(r.deadline)}</p><small>${esc(r.publishedAt?.slice(0,10))} UTC · 待核 ${esc(r.missing?.join("、"))}</small><p>${esc(r.action)}</p>`))}
  ${pane('peers','竞品与同行 · 每账号每平台一条代表帖',boxes(peers,r=>`<em>${esc(r.platform)}　${r.count} 帖</em><h3>${esc(r.name)}</h3>${link(r.url,r.title)}<p>${r.views!=null?'样本内最高累计播放 '+Number(r.views).toLocaleString('zh-CN'):'无播放值时按收录顺序展示'}</p><small>选题建议</small><p>${esc(r.angle)}</p>`))}
  ${pane('voices','公开评论 · 人工核查样本',boxes(comments,r=>`<em>${esc(r.topic)}</em><h3>${link(r.url,'Reddit · '+r.date.slice(0,10))}</h3><p>${esc(r.summary)}</p><small>跟进建议</small><p>${esc(r.next)}</p>`))}
  <details><summary>采集状态及覆盖范围 · ${checks.filter(x=>x.raw).length} / ${checks.length} 个查询实时返回</summary>

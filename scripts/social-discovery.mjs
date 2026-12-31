@@ -32,6 +32,10 @@ export function normalize(value,name){
  }catch{return null}
 }
 export function discover(html,name){
+ if(name==='LinkedIn'){
+  const links=html.match(/https:\/\/(?:www\.)?linkedin\.com\/(?:posts|feed\/update)\/[\w.:%/-]+/gi)||[];
+  return [...new Set(links.map(u=>normalize(u,name)).filter(Boolean))];
+ }
  const clean=html.replace(/\\u002[fF]|\\\//g,'/');
  const matches=clean.match(/https:\/\/(?:www\.)?(?:tiktok|instagram|facebook)\.com\/[\w./@-]+|(?:href=["'])\/(?:reel|p|@[\w.-]+\/video|[\w.]+\/(?:posts|videos))\/[\w-]+/gi)||[];
  return [...new Set(matches.map(m=>normalize(m.replace(/^href=["']/i,'https://www.'+rules[name][0]),name)).filter(Boolean))];
@@ -70,24 +74,24 @@ export async function collect(sources,read=publicText){
  const external=(await Promise.all(['https://scaffmag.com/','https://www.peri.com/en'].map(async u=>(await get(u,industry)).body||''))).join('\n');
  const cross=(sources.get('YouTube')?.items||[]).flatMap(i=>i.socialLinks||[]).join('\n');
  await Promise.all(Object.keys(pages).map(async name=>{
-  const s=sources.get(name),log=[],seen=new Set(s.items.map(i=>normalize(i.url,name)));
+  const s=sources.get(name);if(!s)return;const log=[],seen=new Set(s.items.map(i=>normalize(i.url,name)));
   const add=i=>{if(i&&!seen.has(i.url)){seen.add(i.url);s.items.push(i)}};
   const count=s.items.length;
   let blocked=false;
   const queue=new Set(discover((external+'\n'+cross).replace(/href=/gi,''),name));
   try{
-   const start=Math.floor((Date.now()+28800000)/86400000)%pages[name].length;
-   for(let j=0;j<(name==='Reddit'?6:4);j++){
+   const start=Math.floor((Date.now()+28800000)/86400000)*4%pages[name].length;
+   for(let j=0;j<(name==='Reddit'?6:name==='LinkedIn'?2:4);j++){
     const url=pages[name][(start+j)%pages[name].length],r=await get(url,log);
     if(!r.ok){
-     if(['rate_limited','access_restricted','certificate_error'].includes(r.kind)){blocked=true;break}
+     if(r.attempts?.at(-1)?.httpStatus===999||['rate_limited','access_restricted','certificate_error'].includes(r.kind)){blocked=true;break}
      continue;
     }
     if(name==='Reddit'){
      for(const item of (await redditFeed(r.body)).slice(0,15))add(item);
     }else for(const link of discover(r.body,name))queue.add(link);
    }
-   if(!blocked&&['Instagram','Facebook'].includes(name)){
+   if(!blocked&&['Instagram','Facebook','LinkedIn'].includes(name)){
     for(const url of [...queue].slice(0,5)){
      const r=await get(url,log);
      if(!r.ok)break;

@@ -189,6 +189,224 @@
       "links": [],
       "portal": null,
       "role": "工程商"
+    },
+    {
+      "region": "欧洲",
+      "role": "设备及材料供应商",
+      "name": "MEVA",
+      "url": "https://meva.net/",
+      "links": [
+        "https://www.facebook.com/MEVAlive",
+        "https://www.linkedin.com/company/meva-formwork-systems",
+        "https://www.instagram.com/mevaformworksystems"
+      ],
+      "checked": "2026-12-30"
+    },
+    {
+      "region": "北美",
+      "role": "设备及材料供应商",
+      "name": "Hilti North America",
+      "url": "https://www.hilti.com/",
+      "links": [
+        "https://www.facebook.com/HiltiNorthAmerica",
+        "https://www.instagram.com/hiltinorthamerica",
+        "https://www.linkedin.com/company/hilti-usa"
+      ],
+      "checked": "2026-12-30"
+    },
+    {
+      "region": "欧洲",
+      "role": "设备及材料供应商",
+      "name": "Altrad",
+      "url": "https://www.altrad.com/en/",
+      "links": [
+        "https://www.linkedin.com/company/altrad",
+        "https://www.facebook.com/altradgroup",
+        "https://www.instagram.com/altradgroup"
+      ],
+      "checked": "2026-12-30"
+    },
+    {
+      "region": "北美",
+      "role": "工程商",
+      "name": "DPR Construction",
+      "url": "https://www.dpr.com/",
+      "links": [
+        "https://www.linkedin.com/company/12538",
+        "https://www.facebook.com/DPRConstruction",
+        "https://www.instagram.com/dprconstruction"
+      ],
+      "checked": "2026-12-30"
+    },
+    {
+      "region": "欧洲",
+      "role": "工程商",
+      "name": "BESIX",
+      "url": "https://www.besix.com/en",
+      "links": [
+        "https://www.facebook.com/BESIXOfficial",
+        "https://www.instagram.com/besixgroup_official",
+        "https://be.linkedin.com/company/besix"
+      ],
+      "checked": "2026-12-30"
+    },
+    {
+      "region": "北美",
+      "role": "工程商",
+      "name": "EllisDon",
+      "url": "https://www.ellisdon.com/",
+      "links": [
+        "https://www.instagram.com/ellisdoncorp",
+        "https://ca.linkedin.com/company/ellisdon",
+        "https://www.facebook.com/ellisdoncorporation"
+      ],
+      "checked": "2026-12-30"
+    },
+    {
+      "region": "北美",
+      "role": "工程商",
+      "name": "Gilbane",
+      "url": "https://www.gilbaneco.com/",
+      "links": [
+        "https://www.linkedin.com/company/gilbane-development-company",
+        "https://www.facebook.com/GilbaneDevelopment",
+        "https://www.instagram.com/gilbanedevelopment",
+        "https://www.facebook.com/GilbaneBuildingCompany",
+        "https://www.instagram.com/gilbanebuilding"
+      ],
+      "checked": "2026-12-30"
+    },
+    {
+      "region": "北美",
+      "role": "工程商",
+      "name": "Clark Construction",
+      "url": "https://www.clarkconstruction.com/",
+      "links": [
+        "https://www.facebook.com/ClarkConstructionGroup",
+        "https://www.instagram.com/clarkbuilds",
+        "https://www.linkedin.com/company/clarkconstructiongroup"
+      ],
+      "checked": "2026-12-30"
+    },
+    {
+      "region": "北美",
+      "role": "工程商",
+      "name": "Mortenson",
+      "url": "https://www.mortenson.com/",
+      "links": [
+        "https://www.linkedin.com/company/mortenson",
+        "https://www.instagram.com/mortenson_construction",
+        "https://www.facebook.com/MAMortensonCo"
+      ],
+      "checked": "2026-12-30"
+    },
+    {
+      "region": "中东",
+      "role": "工程商",
+      "name": "Arabian Construction Company",
+      "url": "https://accgroup.com/",
+      "links": [
+        "https://www.linkedin.com/company/arabian-construction-co."
+      ],
+      "checked": "2026-12-30"
+    },
+    {
+      "region": "欧洲",
+      "role": "工程商",
+      "name": "Kier",
+      "url": "https://www.kier.co.uk/",
+      "links": [
+        "https://www.linkedin.com/company/kier-group",
+        "https://www.instagram.com/wearekier"
+      ],
+      "checked": "2026-12-30"
+    },
+    {
+      "region": "欧洲",
+      "role": "工程商",
+      "name": "Wates",
+      "url": "https://www.wates.co.uk/",
+      "links": [
+        "https://www.linkedin.com/company/wates",
+        "https://x.com/watesgroup",
+        "https://www.facebook.com/WatesGroupUK",
+        "https://www.instagram.com/watesgroup"
+      ],
+      "checked": "2026-12-30"
+    },
+    {
+      "region": "欧洲",
+      "role": "工程商",
+      "name": "Royal BAM",
+      "url": "https://www.bam.com/en",
+      "links": [
+        "https://www.facebook.com/RoyalBAM",
+        "https://www.instagram.com/royalbamgroup",
+        "https://www.linkedin.com/company/royal-bam-group",
+        "https://x.com/BAMGroup_EU"
+      ],
+      "checked": "2026-12-30"
+    },
+    {
+      "region": "北美",
+      "role": "工程商",
+      "name": "Holder Construction",
+      "url": "https://www.holderconstruction.com/",
+      "links": [
+        "https://www.instagram.com/holder.construction",
+        "https://www.linkedin.com/company/holder-construction-company"
+      ],
+      "checked": "2026-12-30"
+    },
+    {
+      "region": "中东",
+      "role": "集团或项目业主",
+      "name": "Al-Futtaim",
+      "url": "https://www.alfuttaim.com/en/",
+      "links": [
+        "https://www.instagram.com/alfuttaim",
+        "https://www.facebook.com/alfuttaim",
+        "https://x.com/alfuttaim",
+        "https://www.tiktok.com/@alfuttaim"
+      ],
+      "checked": "2026-12-30"
+    },
+    {
+      "region": "中东",
+      "role": "集团或项目业主",
+      "name": "Aramco",
+      "url": "https://www.aramco.com/",
+      "links": [
+        "https://x.com/aramco",
+        "https://www.facebook.com/aramco",
+        "https://www.linkedin.com/company/aramco",
+        "https://www.instagram.com/aramco"
+      ],
+      "checked": "2026-12-30"
+    },
+    {
+      "region": "欧洲",
+      "role": "行业媒体或协会",
+      "name": "Scaffmag",
+      "url": "https://scaffmag.com/",
+      "links": [
+        "https://www.facebook.com/Scaffmag",
+        "https://www.instagram.com/scaff_mag",
+        "https://www.linkedin.com/company/3061174",
+        "https://x.com/scaffoldingnews"
+      ],
+      "checked": "2026-12-30"
+    },
+    {
+      "region": "欧洲",
+      "role": "行业媒体或协会",
+      "name": "NASC",
+      "url": "https://nasc.org.uk/",
+      "links": [
+        "https://www.facebook.com/NASCscaffolding",
+        "https://x.com/NASCscaffolding"
+      ],
+      "checked": "2026-12-30"
     }
   ],
   "comments": [
