@@ -1,3 +1,4 @@
+import {linksFrom,targets,blocked,history} from './social-recheck.mjs';
 import {parseForum} from './social-adapters.mjs';
 import {publicText} from './social-public-http.mjs';
 const clean=s=>String(s||'').replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g,'$1').replace(/<[^>]*>/g,'').trim();
@@ -14,8 +15,14 @@ export function structuredItems(body,source){
  return items.slice(0,20);
 }
 export async function structuredSource(source,options={}){
+ if(targets.includes(source.name)&&Date.parse(history()[source.name]?.retryAfter)>Date.now())return {...source,items:[],status:'暂停重试',publicChecks:{cooldown:true},coverage:'行业公开内容'};
  const read=await publicText(source.url,options);
  if(!read.ok)return {...source,status:'公开来源受阻：'+read.kind,items:[],accessAttempts:read.attempts,coverage:'行业公开内容'};
+ if(targets.includes(source.name)){
+  const limited=blocked(read);
+  const candidates=limited?[]:linksFrom(read.body,source.name,true);
+  return {...source,items:[],status:limited?'access_restricted':'公开页面候选 '+candidates.length,publicChecks:{blocked:limited,candidates},observedAt:read.observedAt,accessAttempts:read.attempts,coverage:'行业公开内容'};
+ }
  let items=structuredItems(read.body,source);
  if(source.name==='Houzz'||source.name==='Screwfix Community'){
   const houzz=source.name==='Houzz';

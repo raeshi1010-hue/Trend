@@ -1,3 +1,4 @@
+import {targets,linksFrom,blocked as mustStop} from './social-recheck.mjs';
 import Parser from 'rss-parser';
 import {publicText} from './social-public-http.mjs';
 
@@ -63,7 +64,7 @@ export function metadata(html,url,name){
 }
 import {pages as profiles,config} from './social-rotation.mjs';
 const pages={...profiles,TikTok:profiles.TikTok.flatMap((u,i)=>[u,'https://www.tiktok.com/tag/'+encodeURIComponent(config.tags[i%config.tags.length])])};
-export async function collect(sources,read=publicText){
+export async function collect(sources,read=publicText,old={}){
  const diagnostics={},links={};
  const get=async(url,log)=>{
   const r=await read(url,{timeoutMs:7000});
@@ -72,26 +73,32 @@ export async function collect(sources,read=publicText){
  };
  const industry=[];
  const external=(await Promise.all(['https://scaffmag.com/','https://www.peri.com/en'].map(async u=>(await get(u,industry)).body||''))).join('\n');
+ for(const p of targets){
+  const source=sources.get(p);if(!source)continue;
+  source.publicChecks={...source.publicChecks,candidates:[...(source.publicChecks?.candidates||[]),...linksFrom(external,p)]};
+ }
  const cross=(sources.get('YouTube')?.items||[]).flatMap(i=>i.socialLinks||[]).join('\n');
  await Promise.all(Object.keys(pages).map(async name=>{
   const s=sources.get(name);if(!s)return;const log=[],seen=new Set(s.items.map(i=>normalize(i.url,name)));
   const add=i=>{if(i&&!seen.has(i.url)){seen.add(i.url);s.items.push(i)}};
   const count=s.items.length;
   let blocked=false;
+  if(Date.parse(old[name]?.retryAfter)>Date.now())return;
   const queue=new Set(discover((external+'\n'+cross).replace(/href=/gi,''),name));
   try{
    const start=Math.floor((Date.now()+28800000)/86400000)*4%pages[name].length;
    for(let j=0;j<(name==='Reddit'?6:name==='LinkedIn'?2:4);j++){
     const url=pages[name][(start+j)%pages[name].length],r=await get(url,log);
+    if(mustStop(r)){blocked=true;break}
     if(!r.ok){
      if(r.attempts?.at(-1)?.httpStatus===999||['rate_limited','access_restricted','certificate_error'].includes(r.kind)){blocked=true;break}
      continue;
     }
     if(name==='Reddit'){
      for(const item of (await redditFeed(r.body)).slice(0,15))add(item);
-    }else for(const link of discover(r.body,name))queue.add(link);
+    }else for(const link of targets.includes(name)?linksFrom(r.body,name,true):discover(r.body,name))queue.add(link);
    }
-   if(!blocked&&['Instagram','Facebook','LinkedIn'].includes(name)){
+   if(!blocked&&name==='Facebook'){
     for(const url of [...queue].slice(0,5)){
      const r=await get(url,log);
      if(!r.ok)break;
@@ -101,7 +108,7 @@ export async function collect(sources,read=publicText){
   }catch{log.push({result:'公开数据格式未识别'})}
   links[name]=blocked?[]:[...queue].slice(0,5);
   const results=[...new Set(log.map(x=>x.http||x.result))];
-  diagnostics[name]={log,industry,discovered:queue.size,added:s.items.length-count};
+  diagnostics[name]={blocked,candidates:targets.includes(name)?[...new Set([...(s.publicChecks?.candidates||[]),...queue])].slice(0,24):[],log,industry,discovered:queue.size,added:s.items.length-count};
   s.publicChecks=diagnostics[name];
   s.status+=' · 公开'+(name==='Reddit'?' Atom':'页')+' '+results.join('/')+' · '+(name==='Reddit'?'':('发现链接 '+queue.size+' · '))+'新增原帖 '+(s.items.length-count);
  }));

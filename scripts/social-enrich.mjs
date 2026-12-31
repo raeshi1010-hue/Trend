@@ -1,3 +1,4 @@
+import {history} from './social-recheck.mjs';
 import {profileLinks,supplement} from './social-public-links.mjs';
 import {collect} from './social-discovery.mjs';
 import fs from 'node:fs/promises';
@@ -8,6 +9,10 @@ import Parser from 'rss-parser';
 import {publicText} from './social-public-http.mjs';
 const run=promisify(execFile),dir='docs/social/';
 const read=async name=>JSON.parse(await fs.readFile(dir+name+'.json','utf8'));
+if(process.env.GITHUB_ACTIONS==='true'&&process.env.GITHUB_REF==='refs/heads/master'){
+ const head=await fetch('https://api.github.com/repos/raeshi1010-hue/Trend/branches/master',{signal:AbortSignal.timeout(12000)});
+ if(!head.ok||(await head.json()).commit.sha!==process.env.GITHUB_SHA)throw Error('Cannot confirm master HEAD. Refusing to overwrite live reports.');
+}
 const pilot=await read('pilot'),extra=await read('public-acceptance');
 const sources=new Map([...extra.results,...pilot.attempts].map(x=>[x.name,x]));
 const parser=new Parser();
@@ -38,9 +43,10 @@ for(const item of (sources.get('ArchDaily')?.items||[]).filter(x=>/^https:\/\/ww
  const countries=[...new Set([...page.body.matchAll(/"addressCountry"\s*:\s*"([\p{L} .-]{2,55})"/gu)].map(m=>m[1]))];
  if(countries.length===1)item.projectCountry=countries[0];
 }
-const discovered=await collect(sources);
+const previous=history();
+const discovered=await collect(sources,publicText,previous);
 const t=sources.get('TikTok');
-await supplement(sources);
+await supplement(sources,publicText,previous);
 const blocked=t.publicChecks?.log?.some(c=>[401,403,429,999].includes(c.http)||['rate_limited','access_restricted','certificate_error'].includes(c.result));
 const profiles=blocked?{urls:[],checks:[]}:await profileLinks();
 t.publicChecks={...t.publicChecks,profiles:profiles.checks};

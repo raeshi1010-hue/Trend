@@ -1,3 +1,4 @@
+import {identity,targets} from './social-recheck.mjs';
 import {collect as collectBids,insights,renderBoard} from './social-opportunities.mjs';
 import {intel,screen,panels} from './social-intel.mjs';
 import {followup} from './social-followup.mjs';
@@ -221,7 +222,10 @@ export async function generate(root=path.resolve(path.dirname(fileURLToPath(impo
   data.note+=' '+check.state+'。窗口外历史原帖仅参与增长排名。';
   data.probes=pilot.attempts.filter(s=>s.name==='TikTok').flatMap(s=>s.items.filter(i=>safeUrl(i.url)&&data.excluded.some(x=>x.url===i.url)).map(i=>({title:i.title,url:i.url,bgm:i.bgm,metrics:i.metrics,publishedAt:i.publishedAt})));
   data.manual=manual.filter(x=>x.day===data.day&&normalize(x.url,x.platform)&&!data.records.some(r=>r.url===x.url));
-  const postKey=r=>normalize(r.url,r.platform)||r.url;
+  const postKey=r=>targets.includes(r.platform)?identity(r.platform,r.url)||r.url:normalize(r.url,r.platform)||r.url;
+  const ids=new Set();
+  data.records=data.records.filter(r=>{const k=postKey(r);if(ids.has(k))return false;ids.add(k);return true});
+  data.manual=data.manual.filter(r=>!ids.has(postKey(r)));
   const seenPosts=new Set([...data.records,...data.manual].map(postKey));
   for(const r of [...published,...history.flatMap(b=>b.manual||[])]){
    if(!r.publishedAt||!Number.isFinite(Date.parse(r.publishedAt)))continue;

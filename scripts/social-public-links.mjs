@@ -1,3 +1,4 @@
+import {structuredDate,identity,probe,targets} from './social-recheck.mjs';
 import {normalize} from './social-discovery.mjs';
 import {publicText} from './social-public-http.mjs';
 import {config} from './social-rotation.mjs';
@@ -54,31 +55,23 @@ export function directPost(platform,link,html){
  const fields={};
  for(const [tag] of html.matchAll(/<meta\s[^>]{1,5000}>/gi)){
   const key=tag.match(/(?:property|name|itemprop)=["']([^"']+)["']/i)?.[1];
-  if(key)fields[key]=tag.match(/content=(["'])(.*?)\1/i)?.[2];
+  if(key)fields[key]=tag.match(/content=(["'])([\s\S]*?)\1/i)?.[2];
  }
  const canonical=platform==='Pinterest'?fields['og:url']?.replace(/^https:\/\/[a-z]{2}\.pinterest\.com\//,'https://www.pinterest.com/'):fields['og:url'];
- if(normalize(canonical,platform)!==url)return;
- const title=fields['og:title']||fields['og:description'];
- const time=platform==='Pinterest'?pinDate(html,url.split('/')[4]):fields['article:published_time']||fields.datePublished||fields['video:release_date'];
- if(!title||/log in|sign in|captcha/i.test(title)||!time||!/(Z|[+-]\d\d:?\d\d)$/.test(time)||!Number.isFinite(Date.parse(time)))return;
+ const structured=structuredDate(html,platform,url);
+ if(canonical?identity(platform,canonical)!==identity(platform,url):!structured)return;
+ const title=structured?.title||fields['og:description']||fields['og:title'];
+ const time=structured?.time||(platform==='Pinterest'?pinDate(html,url.split('/')[4]):fields['article:published_time']||fields.datePublished||fields['video:release_date']);
+ if(typeof title!=='string'||!title||/log in|sign in|captcha/i.test(title)||!time||!/(Z|[+-]\d\d:?\d\d)$/.test(time)||!Number.isFinite(Date.parse(time)))return;
  return {title:title.slice(0,400),url,publishedAt:new Date(time).toISOString(),sourceKind:'公开原帖元数据',metrics:{}};
 }
 
-export async function supplement(sources,read=publicText){
+
+export async function supplement(sources,read=publicText,old={}){
  const inputs=[...sources.values()].flatMap(s=>s.items.flatMap(i=>i.socialLinks||[]));
- for(const platform of ['Instagram','LinkedIn','X','Pinterest','Behance']){
-  const source=sources.get(platform);
-  if(!source||/access_restricted|rate_limited|certificate_error/.test(source.status)||source.publicChecks?.log?.some(c=>[401,403,429,999].includes(c.http)))continue;
-  const links=[...new Set(inputs.map(u=>normalize(u,platform)).filter(Boolean))].slice(0,3);
-  const checks=[];
-  for(const link of links){
-   if(source.items.some(i=>normalize(i.url,platform)===link))continue;
-   const r=await read(link,{timeoutMs:4000});
-   if(!r.ok){checks.push({link,status:r.kind});break}
-   const post=directPost(platform,link,r.body);
-   checks.push({link,status:post?'dated':'unverified'});
-   if(post)source.items.push(post);
-  }
-  source.publicChecks={...source.publicChecks,direct:checks};
- }
+ await Promise.all(targets.map(async p=>{
+  const source=sources.get(p);if(!source)return;
+  const a=source.publicChecks?.candidates||[];
+  await probe(source,p,[...a,...inputs],old[p],read,directPost);
+ }));
 }
